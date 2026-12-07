@@ -45,6 +45,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-16  v4.0.0 → v4.0.1 (patch only; routine)
 - 2026-11-17  v4.0.1 → v4.0.2 (manual; `comparisons/tea.md` §3 re-read at v4.0.2, covers the v4.0.0 major: falsifier not triggered, presence gap unchanged, #281)
 - 2026-11-23  v4.0.2 → v4.3.1 (routine; major unchanged at 4, §3 not re-read)
+- 2026-12-07  v4.3.1 → v4.10.3 (routine; major unchanged at 4, §3 not re-read)
 
 ## Playwright test agents
 - 2026-07-23  baseline v1.61.1
@@ -55,6 +56,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-10-19  v1.64.0 → v1.64.1 (same 1.64 block, patch only)
 - 2026-11-09  v1.64.1 → v1.65.0 (new block, headlined by running the test runner under Bun; no agent-keyword hit, so not a trigger)
 - 2026-11-16  v1.65.0 → v1.65.1 (same 1.65 block, patch only; routine)
+- 2026-12-07  v1.65.1 → v1.65.2 (same 1.65 block, patch only; routine)
 
 ## Cypress AI (`cy.prompt`)
 - 2026-07-23  baseline 15.19.1
@@ -71,6 +73,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-09  16.2.2 → 16.3.0 (further bugfixes extending the existing `CYPRESS_AGENT_MODE` auto-detection; `cy.prompt` bugfix line again carried forward, no new AI capability)
 - 2026-11-16  16.3.0 → 16.4.0 (`webpack-dev-server` 6 support for Angular 22.2, perf/bugfixes; no `prompt`/`AI` mention in top block; routine)
 - 2026-11-23  16.4.0 → 16.4.0 ⚑ same unreleased `develop` version block grew: new `cypress open --headless` + `cypress tap` session support explicitly so "an AI coding agent" can drive tests (PR #35376) — a new Feature, not a bugfix
+- 2026-12-07  16.4.0 → 16.5.0 (check source moved: `cypress-io/cypress` `cli/CHANGELOG.md` is now a stub, real changelog found at `cypress-io/cypress-documentation` `docs/app/releases/changelog.mdx`; top 3 blocks now 16.5.0/16.4.0/16.3.0 — 16.5.0 adds only a `cypress.config.mts`/`.cts` auto-detect feature, no prompt/AI; 16.4.0's AI-agent headless/tap feature already flagged in #284; 16.3.0's `CYPRESS_AGENT_MODE` bugfixes continue that same line, not new; routine)
 
 ## Kane / LambdaTest
 - 2026-07-23  baseline kane-cli 0.6.2; evidence-cli 0.1.6
@@ -82,6 +85,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-16  kane-cli 0.10.3 → 0.10.4 (routine); evidence-cli unchanged at 0.2.0 (7 versions); repo raw-status unchanged 200; DNS still NXDOMAIN
 - 2026-11-17  manual read of evidence-cli 0.2.0 source (#280): new `evidence verdict` command (policy gates over pack metrics, separate verdict file). Still no cryptographic signing, no hollow-test audit; `edge-review.md` Verdict SaaS row updated (T2)
 - 2026-11-23  kane-cli 0.10.4 → 0.10.8 (routine); evidence-cli unchanged at 0.2.0 (7 versions); repo raw-status unchanged 200; DNS still NXDOMAIN
+- 2026-12-07  kane-cli 0.10.8 → 0.10.14 (routine); evidence-cli unchanged at 0.2.0 (7 versions); repo raw-status unchanged 200; DNS still NXDOMAIN
 
 ## Explorbot (testomatio)
 - 2026-10-22  baseline 0.5.8 (promoted from the discovery log)
@@ -90,6 +94,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-09  0.6.0 → 0.6.2 (patch only, same minor; routine)
 - 2026-11-16  0.6.2 → 0.6.6 (patch only, same minor; routine)
 - 2026-11-17  manual read of 0.6.0 release notes (#279; Elastic-2.0, behaviour only): planning, blocked-page recovery, late-render waits; output still Playwright/CodeceptJS specs. Author-row text holds, no edit
+- 2026-12-07  0.6.6 → 0.7.1 ⚑ minor version changed (0.x) — already tracked in open issue #310, no new issue filed
 
 ## mewt (Trail of Bits)
 - 2026-10-22  baseline 4.0.0 (promoted from the discovery log)
@@ -97,6 +102,10 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 ## Shiplight AI
 - 2026-10-22  baseline @shiplightai/mcp 0.2.3 (promoted from the discovery log)
 - 2026-11-23  0.2.3 → 0.2.4 (routine patch bump) ⚑ license changed MIT → Elastic-2.0 on this release — not covered by the numbered version-trigger rule, flagged separately for clean-room relevance
+- 2026-12-07  0.2.4 → 0.3.0 ⚑ minor version changed (0.x) — issue filed. Also license changed again: Elastic-2.0 → Apache-2.0 on this release (reverts the earlier MIT → Elastic-2.0 change)
 
 ## Schema validators (sclavijosuero)
 - 2026-10-26  playwright-schema-validator 1.0.0 → 1.1.0
+
+## Matt Pocock's skills
+- 2026-12-07  README restructured into Engineering/Productivity sections split by User-invoked/Model-invoked; inventory grew 9 → 27 skills; `diagnosing-bugs` still present (leg a intact, not a trigger); no new QA/test-quality-shaped entry found (leg b not tripped); routine
