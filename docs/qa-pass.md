@@ -59,6 +59,14 @@ A: No. Reasoning-only findings can pull a verdict down to CAUTION, but only a �
 **Q: Do I need to glob both the source file and its test?**
 A: No. `qa-pass` matches sacred paths through the pairing between a test and the code it exercises, so marking the source glob alone is enough.
 
+**Q: Why is my verdict always 🟡 CAUTION?**
+A: `qa-pass` never runs [`audit-test`](./audit-test.md) itself, because `audit-test` edits your source files, so only you start it. Without an audit report, the verdict stops at CAUTION. Run the audit first, then hand the report over ([ADR-0059](./adr/0059-qa-pass-reads-the-audit-report-it-does-not-run-the-audit.md)):
+
+1. `/audit-test --changed --emit-json=audit.json`
+2. `/qa-pass <branch> --audit-report=audit.json`
+
+`qa-pass` checks that the report was made at the current commit. A report from an older commit counts as not run. A pasted report with no commit SHA is shown, but the verdict stays at CAUTION. Add `--reuse=test-plan,qa-review` to reuse results you already have in the conversation.
+
 **Q: What if the False-Confidence Audit itself can't run — no recognized test files, for example?**
 A: `qa-pass` reports it as INCONCLUSIVE and caps the verdict at CAUTION — never a clean PASS. The audit is the check the verdict leans on most, so if it never ran, the verdict says so instead of dressing up the rest of the report as confirmed-solid ([ADR-0014](./adr/0014-sacred-path-integrity-discovery-fails-loud.md)).
 
