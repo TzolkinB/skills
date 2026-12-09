@@ -1,6 +1,6 @@
 # `qa-pass` reads an `audit-test` report; it does not run the audit
 
-**Status: Proposed (2026-12-09).** Narrows [PR #298](https://github.com/TzolkinB/skills/pull/298)'s rule that the audit section "must come from an `/audit-test` run made in this session". Builds on [ADR-0054](0054-read-only-leaf-skills-are-model-invoked.md) and [ADR-0043](0043-report-to-commit-provenance-over-git-timestamp.md). From a real run on a TypeScript/React app (Vitest + Playwright), where `/qa-pass` returned 🟡 CAUTION because it could not start the audit.
+**Status: Accepted (2026-12-09).** Narrows [PR #298](https://github.com/TzolkinB/skills/pull/298)'s rule that the audit section "must come from an `/audit-test` run made in this session". Builds on [ADR-0054](0054-read-only-leaf-skills-are-model-invoked.md) and [ADR-0043](0043-report-to-commit-provenance-over-git-timestamp.md). From a real run on a TypeScript/React app (Vitest + Playwright), where `/qa-pass` returned 🟡 CAUTION because it could not start the audit.
 
 ## Context
 
