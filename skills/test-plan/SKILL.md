@@ -14,7 +14,7 @@ A test plan is a contract between you and the code. It says "this behavior will 
 2. State the **goal and trust boundary in one line**: what this is (demo, internal tool, production service) and who can reach the input. A threat or input outside that boundary goes to one "Out of scope" line, not into the plan.
 3. Break the feature into **acceptance criteria** (what constitutes "done"). Each criterion must have something a test can observe. If one has none, say so instead of padding it.
 4. **Look for tests that already exist** for this area (Glob/Grep, read-only). A case they already cover at the same or a lower layer is tagged `exists` and does not count toward the budget. Tag the rest `missing`. When no tests exist yet, every case is new and no tag is needed.
-5. Draft **happy path**, **edge**, and **unhappy** cases. For every failure path, write **what the user sees**. If the ticket does not say, add it to Acceptance Criteria as an open question for the ticket author; that gap is worth more than a test written on a guess. Then run every case through the **relevance filter**. It stays only if all four are true:
+5. Draft **happy path**, **edge**, and **unhappy** cases. For every failure path, write **what the user sees**. If the ticket does not say, put it under **Open questions** for the ticket author; that gap is worth more than a test written on a guess. Then run every case through the **relevance filter**. It stays only if all four are true:
    - A real user or caller can reach it.
    - It tests this project's logic, not the framework or a library.
    - No existing test already covers it at the same or a lower layer.
@@ -29,9 +29,11 @@ A test plan is a contract between you and the code. It says "this behavior will 
 7. **Group variants into one case.** A list of payloads, malformed bodies or path variants is one data-driven case that names the categories, not one case per input.
 8. Assign a recommended test layer to every case: `unit`, `component`, `integration`, or `e2e` (Layer Heuristics below).
 
-   **Line format: status first, so the reader can scan down the left edge.** `missing · layer · must|should — case` for a new case, and `exists · layer — case` for a covered one. One line per case, with at most one short sentence of reason. Put anything longer under Acceptance Criteria or in the Next line, not in the case.
-9. Put the **top 3 cases to write or verify** first, under "Start here". Pick from `missing` cases first. An `exists` case belongs there only when it needs checking (for example, a spec that must be shown red before the fix). The reader should be able to stop after them. A case in "Start here" is not repeated in its section below.
-10. List **preconditions** (what state must already exist).
+   **When most cases already exist, collapse them.** If half or more of the cases are `exists`, do not list each one. Write one **Already covered** line per test file or group, with a count and what it holds, and list only `missing` cases one by one. A single `exists` case is listed on its own only when it needs checking, and then it goes in Start here.
+
+   **Line format: status first, so the reader can scan down the left edge.** `missing · layer · must|should — case` for a new case, and `exists · layer — case` for a covered one. One line per case, about 25 words at most. If a case needs more, the extra goes under Acceptance Criteria or Open questions, not in the case. A case with a condition ("only if the stub serves #31") is a question, not a case.
+9. Put the **top 3 cases to write or verify** first, under "Start here". Pick from `missing` cases first. An `exists` case belongs there only when it needs checking (for example, a spec that must be shown red before the fix). The reader should be able to stop after them. **Each case appears exactly once in the whole plan.** A case in "Start here" is removed from its section below, and an `exists` case folded into Already covered is not listed again.
+10. List **open questions** (for the ticket author or the owner) and **preconditions** (what state must already exist). Leave a section out when it is empty.
 11. If `--explain` is present in $ARGUMENTS, append a "Why This Matters" section (see Explain Mode below). Otherwise omit it — default output stays lean.
 12. If `--digest` is present in $ARGUMENTS, emit the [shared digest card](../shared/digest-format.md) **instead of** the plan above — the same cases, trimmed to the riskiest ones as risk / evidence / action / confidence. A plan's confidence ceiling is **Likely**: it's reasoned from a description, not graded against a written spec.
 
@@ -52,9 +54,6 @@ Section sizes follow the feature. Do not balance them: an empty or one-line sect
 - [ ] Criterion 1
 - [ ] Criterion 2 — no observable yet: say what a test could check
 
-### Happy Path
-- [ ] missing · `integration` · must — Booking write persists the expected fields
-
 ### Edge Cases
 - [ ] missing · `unit` · should — Time-range guard rejects end-before-start
 - [ ] missing · `component` · should — Invalid input shows the inline error (one data-driven case: empty, over max length)
@@ -62,12 +61,17 @@ Section sizes follow the feature. Do not balance them: an empty or one-line sect
 ### Unhappy Paths
 - [ ] missing · `e2e` · should — Network failure surfaces user-facing retry guidance
 - [ ] missing · `integration` · must — Invalid state transition is rejected with no partial write
-- [x] exists · `integration` — Two requests for one slot: exactly one wins
+
+### Already covered
+- [x] `integration` — booking.test.ts, 6 cases: persistence, and two requests for one slot
 
 ### Considered, not planned
 - Negative and max-int duration — the ticket defines no limit, and the form already restricts the input
 - Browser back button after submit — framework behaviour, not this project's logic
 - `over budget` · should — Retry banner clears after a successful resend
+
+### Open questions
+- Should a refused booking keep what the user typed? The ticket does not say.
 
 ### Preconditions
 - User must be logged in
@@ -100,3 +104,4 @@ e.g. "See: Acceptance Criteria", "See: Boundary Condition".]
 	- `e2e` — one thin real-browser journey per critical path. If it would still pass with a browser swapped for an API client, downgrade to `integration`.
 - Test a boundary only where something defines it: a validation rule, a limit, a spec. Do not invent boundaries for values the system never constrains, and do not test the language or a library. Do include state dependencies (does this feature depend on another feature's state?).
 - Tests should fail if the criteria aren't met, not pass because the criteria are loose.
+- One run is a sample, not a full gap list. Two runs on the same ticket can flag different `missing` cases, so treat the list as Likely. For a ticket that matters, run it twice and combine the `missing` cases.
