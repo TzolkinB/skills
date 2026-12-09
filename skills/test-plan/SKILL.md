@@ -31,7 +31,7 @@ A test plan is a contract between you and the code. It says "this behavior will 
    A case that fails goes to **Considered, not planned**, one line with the reason. Do not delete it silently, so the reader can see what was dropped.
 6. **Budget: about 12 new cases by default** (`exists` cases do not count). Mark each new case `must` (a bug here hurts users or data) or `should` (worth having, cheaper to skip). An `exists` case gets no mark: ranking a test that already passes tells the reader nothing. The budget never drops a `must`. If more than 12 new cases remain, keep every `must` and fill the rest with the best `should` cases. List the `should` cases that did not fit under **Considered, not planned**, marked `over budget`. Use `over budget` only when the budget was actually exceeded. A case dropped because a test already covers it is `exists` or goes to Considered with that reason, never `over budget`. If the `must` cases alone pass 12, say so in one line: the feature is probably too large for one plan, so suggest splitting it. `--thorough` lifts the budget.
 7. **Group variants into one case.** A list of payloads, malformed bodies or path variants is one data-driven case that names the categories, not one case per input.
-8. Assign a recommended test layer to every case: `unit`, `component`, `integration`, `e2e`, or `manual` (Layer Heuristics below).
+8. Assign a recommended test layer to every case: `unit`, `component`, `integration`, `e2e`, or `manual` (Layer Heuristics below). **If the project's `CLAUDE.md` (or README) names its own test layers or seams, use those names and meanings, not the defaults below.** A project that has no component-test layer gets no `component` case: use the nearest layer it does have. If a case needs a layer the project has not declared, say so on that line (for example `needs a new seam`) so the user can decide.
 
    **When most cases already exist, collapse them.** If half or more of the cases are `exists`, do not list each one. Write one **Already covered** line per test file or group, with a count and what it holds, and list only `missing` cases one by one. A single `exists` case is listed on its own only when it needs checking, and then it goes in Start here.
 
@@ -84,7 +84,7 @@ Section sizes follow the feature. Do not balance them: an empty or one-line sect
 **Next:** `/qa-review src/booking/BookingService.ts` once the code exists — a plan only holds if the code can be tested
 ```
 
-Close every plan — full or `--digest` ([shared card](../shared/digest-format.md)) — with that one-line [`Next:` footer](../shared/next-footers.md). Pick the row for the result you actually produced: the default is `/qa-review`, but a feature touching money, permissions, stored data, credentials, or input that reaches an interpreter or a file path routes to `/threat-model` first — a login counts.
+Close every plan — full or `--digest` ([shared card](../shared/digest-format.md)) — with that one-line [`Next:` footer](../shared/next-footers.md). Pick the row for the result you actually produced: the default is `/qa-review`, but a feature touching money, permissions, stored data, credentials, or input that reaches an interpreter or a file path routes to `/threat-model` first — a login counts. **Read the trust boundary from step 2 first.** If the Goal line says only the owner can reach the input (a local single-user app, an internal script), keep `/qa-review` even when money or stored data is involved: a threat model needs someone else who can reach the input.
 
 ## Explain Mode (`--explain`)
 
