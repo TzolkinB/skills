@@ -22,6 +22,8 @@ A test plan is a contract between you and the code. It says "this behavior will 
 
    A thin e2e journey for a critical path, and its main failure (such as a network error), is never dropped as "low risk" only because it is e2e. Cut a case for failing the four tests above, not for its layer.
 
+   **Anything that could confuse the user is always kept, and marked `must`.** That means an error the user never sees (swallowed, logged only, or shown as success), a message that misleads, or a state that looks done but is not. The relevance filter and the budget never drop these, because they hurt the user experience even when the code is correct.
+
    A case that fails goes to **Considered, not planned**, one line with the reason. Do not delete it silently, so the reader can see what was dropped.
 6. **Budget: about 12 cases by default.** Mark each `must` (a bug here hurts users or data) or `should` (worth having, cheaper to skip). The budget never drops a `must`. If more than 12 remain, keep every `must` and fill the rest with the best `should` cases. List the `should` cases that did not fit under **Considered, not planned**, marked `over budget` (kept apart from the ones the filter rejected). If the `must` cases alone pass 12, say so in one line: the feature is probably too large for one plan, so suggest splitting it. `--thorough` lifts the budget.
 7. **Group variants into one case.** A list of payloads, malformed bodies or path variants is one data-driven case that names the categories, not one case per input.

@@ -10,10 +10,11 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 1. **Boundaries only where something defines them** (a rule, a limit, a spec). No invented boundaries, and no tests of the language or a library.
 2. **A relevance filter.** A case stays only if a real caller can reach it, it tests this project's logic, no existing test covers it at the same or a lower layer, and an experienced reviewer would expect it. Failing cases go to a **Considered, not planned** section with one line each.
-3. **A budget of about 12 cases**, each marked `must` or `should`. The budget never drops a `must`. `should` cases that do not fit are listed as `over budget`, apart from cases the filter rejected. More than 12 `must` cases is reported as a sign the feature should be split. `--thorough` lifts the budget. Cases that already exist are marked `(exists)` and do not count.
-4. **"Start here" first**: the top 3 cases. The reader can stop there.
-5. **Goal and trust boundary in one line**, and variants grouped into one data-driven case.
-6. **`/threat-model` first** when the feature handles credentials or input that reaches an interpreter or a file path.
+3. **Never filtered out: cases that could confuse the user** (an error never surfaced, a misleading message, a state that looks done but is not). They are always kept, as `must`. A critical-path e2e journey is also never dropped for its layer.
+4. **A budget of about 12 cases**, each marked `must` or `should`. The budget never drops a `must`. `should` cases that do not fit are listed as `over budget`, apart from cases the filter rejected. More than 12 `must` cases is reported as a sign the feature should be split. `--thorough` lifts the budget. Cases that already exist are marked `(exists)` and do not count.
+5. **"Start here" first**: the top 3 cases. The reader can stop there.
+6. **Goal and trust boundary in one line**, and variants grouped into one data-driven case.
+7. **`/threat-model` first** when the feature handles credentials or input that reaches an interpreter or a file path.
 
 ## Consequences
 
