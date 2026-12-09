@@ -16,6 +16,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 6. **Goal and trust boundary in one line**, and variants grouped into one data-driven case.
 7. **`/threat-model` first** when the feature handles credentials or input that reaches an interpreter or a file path.
 
+**Amendment (2026-12-09), from a first real run (#316).** Cases that already exist carry no `must`/`should` mark and do not count toward the budget. Every case line starts with its status (`missing` or `exists`) so a reader can scan for the new ones. "Start here" lists cases to write or verify and is not repeated below. `over budget` is used only when the budget was exceeded. One line per case.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.

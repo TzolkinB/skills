@@ -13,7 +13,7 @@ A test plan is a contract between you and the code. It says "this behavior will 
 1. Parse the feature description from $ARGUMENTS, or ask for it if empty.
 2. State the **goal and trust boundary in one line**: what this is (demo, internal tool, production service) and who can reach the input. A threat or input outside that boundary goes to one "Out of scope" line, not into the plan.
 3. Break the feature into **acceptance criteria** (what constitutes "done"). Each criterion must have something a test can observe. If one has none, say so instead of padding it.
-4. **Look for tests that already exist** for this area (Glob/Grep, read-only). A case they already cover at the same or a lower layer is marked `(exists)` and does not count toward the budget.
+4. **Look for tests that already exist** for this area (Glob/Grep, read-only). A case they already cover at the same or a lower layer is tagged `exists` and does not count toward the budget. Tag the rest `missing`. When no tests exist yet, every case is new and no tag is needed.
 5. Draft **happy path**, **edge**, and **unhappy** cases. For every failure path, write **what the user sees**. If the ticket does not say, add it to Acceptance Criteria as an open question for the ticket author; that gap is worth more than a test written on a guess. Then run every case through the **relevance filter**. It stays only if all four are true:
    - A real user or caller can reach it.
    - It tests this project's logic, not the framework or a library.
@@ -25,10 +25,12 @@ A test plan is a contract between you and the code. It says "this behavior will 
    **A mismatch between what the user believes and what is true is never filtered out.** Examples: it looks saved but is not, it looks successful but failed, an error is swallowed, work is lost without notice. Mark it `must` when the user would act on the false belief (data, money, a wrong next step), otherwise `should`. Either way it is never listed as `over budget`. A failure the user should not see (a background retry, a telemetry error, a stack trace) is outside this rule.
 
    A case that fails goes to **Considered, not planned**, one line with the reason. Do not delete it silently, so the reader can see what was dropped.
-6. **Budget: about 12 cases by default.** Mark each `must` (a bug here hurts users or data) or `should` (worth having, cheaper to skip). The budget never drops a `must`. If more than 12 remain, keep every `must` and fill the rest with the best `should` cases. List the `should` cases that did not fit under **Considered, not planned**, marked `over budget` (kept apart from the ones the filter rejected). If the `must` cases alone pass 12, say so in one line: the feature is probably too large for one plan, so suggest splitting it. `--thorough` lifts the budget.
+6. **Budget: about 12 new cases by default** (`exists` cases do not count). Mark each new case `must` (a bug here hurts users or data) or `should` (worth having, cheaper to skip). An `exists` case gets no mark: ranking a test that already passes tells the reader nothing. The budget never drops a `must`. If more than 12 new cases remain, keep every `must` and fill the rest with the best `should` cases. List the `should` cases that did not fit under **Considered, not planned**, marked `over budget`. Use `over budget` only when the budget was actually exceeded. A case dropped because a test already covers it is `exists` or goes to Considered with that reason, never `over budget`. If the `must` cases alone pass 12, say so in one line: the feature is probably too large for one plan, so suggest splitting it. `--thorough` lifts the budget.
 7. **Group variants into one case.** A list of payloads, malformed bodies or path variants is one data-driven case that names the categories, not one case per input.
 8. Assign a recommended test layer to every case: `unit`, `component`, `integration`, or `e2e` (Layer Heuristics below).
-9. Put the **top 3 cases that matter** first, under "Start here". The reader should be able to stop after them.
+
+   **Line format: status first, so the reader can scan down the left edge.** `missing · layer · must|should — case` for a new case, and `exists · layer — case` for a covered one. One line per case, with at most one short sentence of reason. Put anything longer under Acceptance Criteria or in the Next line, not in the case.
+9. Put the **top 3 cases to write or verify** first, under "Start here". Pick from `missing` cases first. An `exists` case belongs there only when it needs checking (for example, a spec that must be shown red before the fix). The reader should be able to stop after them. A case in "Start here" is not repeated in its section below.
 10. List **preconditions** (what state must already exist).
 11. If `--explain` is present in $ARGUMENTS, append a "Why This Matters" section (see Explain Mode below). Otherwise omit it — default output stays lean.
 12. If `--digest` is present in $ARGUMENTS, emit the [shared digest card](../shared/digest-format.md) **instead of** the plan above — the same cases, trimmed to the riskiest ones as risk / evidence / action / confidence. A plan's confidence ceiling is **Likely**: it's reasoned from a description, not graded against a written spec.
@@ -42,25 +44,25 @@ Section sizes follow the feature. Do not balance them: an empty or one-line sect
 **Goal:** [one line: what this is, who can reach it]  ·  **Out of scope:** [one line, or omit]
 
 ### Start here
-1. `integration` · must — Overlap constraint rejects a double-booking at the minute boundary
-2. `e2e` · must — User submits a booking request and sees confirmation
-3. `integration` · must — Permission denied returns the authz error contract
+1. missing · `integration` · must — Overlap constraint rejects a double-booking at the minute boundary
+2. missing · `e2e` · must — User submits a booking request and sees confirmation
+3. missing · `integration` · must — Permission denied returns the authz error contract
 
 ### Acceptance Criteria
 - [ ] Criterion 1
 - [ ] Criterion 2 — no observable yet: say what a test could check
 
 ### Happy Path
-- [ ] `integration` · must — Booking write persists the expected fields
+- [ ] missing · `integration` · must — Booking write persists the expected fields
 
 ### Edge Cases
-- [ ] `unit` · should — Time-range guard rejects end-before-start
-- [ ] `component` · should — Invalid input shows the inline error (one case, data-driven: empty, over max length)
+- [ ] missing · `unit` · should — Time-range guard rejects end-before-start
+- [ ] missing · `component` · should — Invalid input shows the inline error (one data-driven case: empty, over max length)
 
 ### Unhappy Paths
-- [ ] `e2e` · should — Network failure surfaces user-facing retry guidance
-- [ ] `integration` · must — Invalid state transition is rejected with no partial write
-- [ ] `integration` · should — Two requests for one slot: exactly one wins `(exists)`
+- [ ] missing · `e2e` · should — Network failure surfaces user-facing retry guidance
+- [ ] missing · `integration` · must — Invalid state transition is rejected with no partial write
+- [x] exists · `integration` — Two requests for one slot: exactly one wins
 
 ### Considered, not planned
 - Negative and max-int duration — the ticket defines no limit, and the form already restricts the input
