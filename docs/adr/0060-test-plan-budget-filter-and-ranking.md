@@ -24,6 +24,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 **Amendment 4 (2026-12-09), from two runs (#122, #9).** The covered-at-a-lower-layer test also applies to cases inside the same plan. A higher-layer case stays only for wiring, visibility or the journey, not to repeat a rule a lower layer pins. The `must` marks are not tightened yet: 7/10 and 9/12 on #9 is one ticket, and more runs are needed first.
 
+**Amendment 5 (2026-12-09), from #43 (two runs).** `must` is now narrow: a wrong number or fact shown, lost data, a failure the user cannot see, or a blocked critical action. Reason: the same ticket got 3 of 9 `must` in one run and 7 of 9 in the next, and #9, #43 and #122 sat near 70-78%, so the mark was not ranking anything. The plan re-checks its marks when most cases are `must`. A case that assumes the answer to an open question is held. A control that sends a write gets one double-submit case, `should`, even when the request is idempotent (the risk is a second request racing the first). One behavior per case line. Every dropped candidate is listed. Layer names come from the project's `CLAUDE.md` when it declares them, and the `/threat-model` footer follows the Goal line's trust boundary. Still Likely, not Confirmed: re-test on #43 and #78.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.
