@@ -18,6 +18,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 **Amendment (2026-12-09), from a first real run (#316).** Cases that already exist carry no `must`/`should` mark and do not count toward the budget. Every case line starts with its status (`missing` or `exists`) so a reader can scan for the new ones. "Start here" lists cases to write or verify and is not repeated below. `over budget` is used only when the budget was exceeded. One line per case. When half or more of the cases exist, they collapse into one "Already covered" line per test file. Each case appears once. Open questions get their own section. One run is a sample: two runs on the same ticket flagged different `missing` cases (#316), so the list is Likely, and a ticket that matters should be run twice.
 
+**Amendment 2 (2026-12-09).** Accessibility cases (keyboard, focus, accessible name, meaning beyond colour) are never dropped because the ticket is silent. They use `component` or `e2e` when a script can check them, and layer `manual`, with a reason, when it cannot.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.

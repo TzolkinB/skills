@@ -22,12 +22,14 @@ A test plan is a contract between you and the code. It says "this behavior will 
 
    A thin e2e journey for a critical path, and its main failure (such as a network error), is never dropped as "low risk" only because it is e2e. Cut a case for failing the four tests above, not for its layer.
 
+   **Accessibility is never filtered out because the ticket is silent.** A new or changed control, banner or colour signal gets a case for keyboard use, focus, an accessible name, and meaning that does not rest on colour alone. Use the layer that can check it: `component` or `e2e` for roles, names and keyboard paths (a Playwright role or keyboard assertion, or an automated a11y scan if the project has one). Use layer `manual` for what a script cannot judge, such as whether the focus order makes sense, and say why. Mark it `should`, or `must` when a keyboard-only user could not finish a critical action.
+
    **A mismatch between what the user believes and what is true is never filtered out.** Examples: it looks saved but is not, it looks successful but failed, an error is swallowed, work is lost without notice. Mark it `must` when the user would act on the false belief (data, money, a wrong next step), otherwise `should`. Either way it is never listed as `over budget`. A failure the user should not see (a background retry, a telemetry error, a stack trace) is outside this rule.
 
    A case that fails goes to **Considered, not planned**, one line with the reason. Do not delete it silently, so the reader can see what was dropped.
 6. **Budget: about 12 new cases by default** (`exists` cases do not count). Mark each new case `must` (a bug here hurts users or data) or `should` (worth having, cheaper to skip). An `exists` case gets no mark: ranking a test that already passes tells the reader nothing. The budget never drops a `must`. If more than 12 new cases remain, keep every `must` and fill the rest with the best `should` cases. List the `should` cases that did not fit under **Considered, not planned**, marked `over budget`. Use `over budget` only when the budget was actually exceeded. A case dropped because a test already covers it is `exists` or goes to Considered with that reason, never `over budget`. If the `must` cases alone pass 12, say so in one line: the feature is probably too large for one plan, so suggest splitting it. `--thorough` lifts the budget.
 7. **Group variants into one case.** A list of payloads, malformed bodies or path variants is one data-driven case that names the categories, not one case per input.
-8. Assign a recommended test layer to every case: `unit`, `component`, `integration`, or `e2e` (Layer Heuristics below).
+8. Assign a recommended test layer to every case: `unit`, `component`, `integration`, `e2e`, or `manual` (Layer Heuristics below).
 
    **When most cases already exist, collapse them.** If half or more of the cases are `exists`, do not list each one. Write one **Already covered** line per test file or group, with a count and what it holds, and list only `missing` cases one by one. A single `exists` case is listed on its own only when it needs checking, and then it goes in Start here.
 
@@ -101,6 +103,7 @@ e.g. "See: Acceptance Criteria", "See: Boundary Condition".]
 	- `unit` — pure logic, no I/O. Formatting, guards, calculations.
 	- `component` — client-side UI logic that never needed a real backend. Field validation, disabled buttons, conditional rendering.
 	- `integration` — authz/RLS, DB triggers/constraints, API contracts, PII boundaries. No browser.
+	- `manual` — a human judgement a script cannot make (focus order that makes sense, whether a message is clear). Say why it is manual. It still counts toward the budget.
 	- `e2e` — one thin real-browser journey per critical path. If it would still pass with a browser swapped for an API client, downgrade to `integration`.
 - Test a boundary only where something defines it: a validation rule, a limit, a spec. Do not invent boundaries for values the system never constrains, and do not test the language or a library. Do include state dependencies (does this feature depend on another feature's state?).
 - Tests should fail if the criteria aren't met, not pass because the criteria are loose.
