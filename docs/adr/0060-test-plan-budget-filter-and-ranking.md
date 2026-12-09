@@ -20,6 +20,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 **Amendment 2 (2026-12-09).** Accessibility cases (keyboard, focus, accessible name, meaning beyond colour) are never dropped because the ticket is silent. They use `component` or `e2e` when a script can check them, and layer `manual`, with a reason, when it cannot.
 
+**Amendment 3 (2026-12-09), from the second #9 run.** Every acceptance criterion is reached by a case or marked covered, so a criterion that names a journey gets a journey case. No `missing` tags when nothing exists yet. Empty sections are left out. A case is held when it guesses the answer to its own open question.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.
