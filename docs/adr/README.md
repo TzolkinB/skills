@@ -101,6 +101,7 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 | [0057](0057-baseline-failures-shared-definition.md) | Baseline failures: one shared definition of "pre-existing", caller supplies the list (`debug-test`, `qa-pass`; Gate deferred) | Accepted 2026-11-25 |
 | [0058](0058-audit-test-slow-run-cap-and-throw-first.md) | `audit-test` caps slow runs (2× normal, process-group kill); throw-first declined as a default step | Accepted 2026-11-25 |
 | [0059](0059-qa-pass-reads-the-audit-report-it-does-not-run-the-audit.md) | `qa-pass` reads an `audit-test` report (bound to `HEAD` by SHA); it does not run the audit | Proposed 2026-12-09 |
+| [0060](0060-test-plan-budget-filter-and-ranking.md) | `test-plan` ranks its cases, filters low-value ones, and stops at about 12 | Proposed 2026-12-09 |
 
 ## By area
 

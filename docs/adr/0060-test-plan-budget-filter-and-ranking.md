@@ -1,0 +1,36 @@
+# `test-plan` ranks its cases, filters low-value ones, and stops at about 12
+
+**Status: Proposed (2026-12-09).** From [#283](https://github.com/TzolkinB/skills/issues/283). Related: [#295](https://github.com/TzolkinB/skills/issues/295) (criteria mapping and refactor mode), which this ADR leaves for a later change so the output shape is decided once.
+
+## Context
+
+A real user reads only the risks, not the plan, because the plan is too long. They also suspect that many of the proposed tests are low risk, and that writing them would add test pollution, not confidence. The cause is in the skill text. "Include boundary conditions (0, 1, max-int, negative, null)" applies to every value, so it invents boundaries the system never defined. Nothing checks existing tests, ranks cases, or lets a case be dropped. The output example shows 3 to 4 cases in each section, and models copy that shape.
+
+## Decision
+
+1. **Boundaries only where something defines them** (a rule, a limit, a spec). No invented boundaries, and no tests of the language or a library.
+2. **A relevance filter.** A case stays only if a real caller can reach it, it tests this project's logic, no existing test covers it at the same or a lower layer, and an experienced reviewer would expect it. Failing cases go to a **Considered, not planned** section with one line each.
+3. **Never filtered out: a mismatch between what the user believes and what is true** (looks saved but is not, swallowed error, work lost without notice). `must` when the user would act on the false belief, otherwise `should`, and never `over budget`. Every failure path names what the user sees. A missing answer in the ticket becomes an open criterion. Failures the user should not see are outside the rule. A critical-path e2e journey is also never dropped for its layer.
+4. **A budget of about 12 cases**, each marked `must` or `should`. The budget never drops a `must`. `should` cases that do not fit are listed as `over budget`, apart from cases the filter rejected. More than 12 `must` cases is reported as a sign the feature should be split. `--thorough` lifts the budget. Cases that already exist are marked `(exists)` and do not count.
+5. **"Start here" first**: the top 3 cases. The reader can stop there.
+6. **Goal and trust boundary in one line**, and variants grouped into one data-driven case.
+7. **`/threat-model` first** when the feature handles credentials or input that reaches an interpreter or a file path.
+
+## Consequences
+
+- A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.
+- **12 is a starting guess, not a measured value.** It needs tuning on real runs. Each run should record the `must` count and the `over budget` count, so the number can be set from data. The filter's four questions are judgment calls, and the model can apply them too strictly or too loosely.
+- The `must` and `should` marks are the model's own risk estimate. They are labelled as reasoned (Likely), never confirmed.
+- The skill gets slightly longer. This works against [#236](https://github.com/TzolkinB/skills/issues/236) (skill length), and is accepted for now.
+
+A broader rule was tried first: "anything that could confuse the user is always a `must`". It was rejected. It has no boundary, so a model can use it to skip the filter, and it inflates the `must` count.
+
+## Alternatives considered
+
+- **Ranking only, no budget.** Rejected: the plan stays long, and the reader still scrolls.
+- **A hard cap with no "Considered" section.** Rejected: dropped cases would be invisible.
+- **Rely on `--digest`.** Kept as is, but it trims after the fact and does not fix the invented cases.
+
+## Inspiration
+
+None. The fixes come from the maintainer's own review of this skill. No other tool's code, text or behaviour was used. Clean-room: n/a.
