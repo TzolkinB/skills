@@ -17,8 +17,10 @@ A test plan is a contract between you and the code. It says "this behavior will 
 5. Draft **happy path**, **edge**, and **unhappy** cases. For every failure path, write **what the user sees**. If the ticket does not say, put it under **Open questions** for the ticket author; that gap is worth more than a test written on a guess. Then run every case through the **relevance filter**. It stays only if all four are true:
    - A real user or caller can reach it.
    - It tests this project's logic, not the framework or a library.
-   - No existing test already covers it at the same or a lower layer.
+   - No test already covers it at the same or a lower layer. This includes a case in this same plan: do not plan an `e2e` case that re-checks a rule an `integration` or `unit` case in the plan already pins.
    - An experienced reviewer of this kind of feature would expect it.
+
+   **A higher-layer case stays only for what the lower layer cannot show:** that the pieces are wired together, that the user sees it, or that the journey works end to end. "The banner shows the same value in every month" is the rule already pinned by the API case, so it is dropped. "The banner is on screen with that value" is wiring, so it stays. When unsure, ask what bug the higher-layer case would catch that the lower one would miss. If there is none, drop it to Considered with that reason.
 
    A thin e2e journey for a critical path, and its main failure (such as a network error), is never dropped as "low risk" only because it is e2e. Cut a case for failing the four tests above, not for its layer.
 

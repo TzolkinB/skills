@@ -22,6 +22,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 **Amendment 3 (2026-12-09), from the second #9 run.** Every acceptance criterion is reached by a case or marked covered, so a criterion that names a journey gets a journey case. No `missing` tags when nothing exists yet. Empty sections are left out. A case is held when it guesses the answer to its own open question.
 
+**Amendment 4 (2026-12-09), from two runs (#122, #9).** The covered-at-a-lower-layer test also applies to cases inside the same plan. A higher-layer case stays only for wiring, visibility or the journey, not to repeat a rule a lower layer pins. The `must` marks are not tightened yet: 7/10 and 9/12 on #9 is one ticket, and more runs are needed first.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.
