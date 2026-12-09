@@ -14,7 +14,7 @@ A test plan is a contract between you and the code. It says "this behavior will 
 2. State the **goal and trust boundary in one line**: what this is (demo, internal tool, production service) and who can reach the input. A threat or input outside that boundary goes to one "Out of scope" line, not into the plan.
 3. Break the feature into **acceptance criteria** (what constitutes "done"). Each criterion must have something a test can observe. If one has none, say so instead of padding it.
 4. **Look for tests that already exist** for this area (Glob/Grep, read-only). A case they already cover at the same or a lower layer is marked `(exists)` and does not count toward the budget.
-5. Draft **happy path**, **edge**, and **unhappy** cases. Then run every case through the **relevance filter**. It stays only if all four are true:
+5. Draft **happy path**, **edge**, and **unhappy** cases. For every failure path, write **what the user sees**. If the ticket does not say, add it to Acceptance Criteria as an open question for the ticket author; that gap is worth more than a test written on a guess. Then run every case through the **relevance filter**. It stays only if all four are true:
    - A real user or caller can reach it.
    - It tests this project's logic, not the framework or a library.
    - No existing test already covers it at the same or a lower layer.
@@ -22,7 +22,7 @@ A test plan is a contract between you and the code. It says "this behavior will 
 
    A thin e2e journey for a critical path, and its main failure (such as a network error), is never dropped as "low risk" only because it is e2e. Cut a case for failing the four tests above, not for its layer.
 
-   **Anything that could confuse the user is always kept, and marked `must`.** That means an error the user never sees (swallowed, logged only, or shown as success), a message that misleads, or a state that looks done but is not. The relevance filter and the budget never drop these, because they hurt the user experience even when the code is correct.
+   **A mismatch between what the user believes and what is true is never filtered out.** Examples: it looks saved but is not, it looks successful but failed, an error is swallowed, work is lost without notice. Mark it `must` when the user would act on the false belief (data, money, a wrong next step), otherwise `should`. Either way it is never listed as `over budget`. A failure the user should not see (a background retry, a telemetry error, a stack trace) is outside this rule.
 
    A case that fails goes to **Considered, not planned**, one line with the reason. Do not delete it silently, so the reader can see what was dropped.
 6. **Budget: about 12 cases by default.** Mark each `must` (a bug here hurts users or data) or `should` (worth having, cheaper to skip). The budget never drops a `must`. If more than 12 remain, keep every `must` and fill the rest with the best `should` cases. List the `should` cases that did not fit under **Considered, not planned**, marked `over budget` (kept apart from the ones the filter rejected). If the `must` cases alone pass 12, say so in one line: the feature is probably too large for one plan, so suggest splitting it. `--thorough` lifts the budget.

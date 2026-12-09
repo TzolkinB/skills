@@ -10,7 +10,7 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 1. **Boundaries only where something defines them** (a rule, a limit, a spec). No invented boundaries, and no tests of the language or a library.
 2. **A relevance filter.** A case stays only if a real caller can reach it, it tests this project's logic, no existing test covers it at the same or a lower layer, and an experienced reviewer would expect it. Failing cases go to a **Considered, not planned** section with one line each.
-3. **Never filtered out: cases that could confuse the user** (an error never surfaced, a misleading message, a state that looks done but is not). They are always kept, as `must`. A critical-path e2e journey is also never dropped for its layer.
+3. **Never filtered out: a mismatch between what the user believes and what is true** (looks saved but is not, swallowed error, work lost without notice). `must` when the user would act on the false belief, otherwise `should`, and never `over budget`. Every failure path names what the user sees. A missing answer in the ticket becomes an open criterion. Failures the user should not see are outside the rule. A critical-path e2e journey is also never dropped for its layer.
 4. **A budget of about 12 cases**, each marked `must` or `should`. The budget never drops a `must`. `should` cases that do not fit are listed as `over budget`, apart from cases the filter rejected. More than 12 `must` cases is reported as a sign the feature should be split. `--thorough` lifts the budget. Cases that already exist are marked `(exists)` and do not count.
 5. **"Start here" first**: the top 3 cases. The reader can stop there.
 6. **Goal and trust boundary in one line**, and variants grouped into one data-driven case.
@@ -22,6 +22,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 - **12 is a starting guess, not a measured value.** It needs tuning on real runs. Each run should record the `must` count and the `over budget` count, so the number can be set from data. The filter's four questions are judgment calls, and the model can apply them too strictly or too loosely.
 - The `must` and `should` marks are the model's own risk estimate. They are labelled as reasoned (Likely), never confirmed.
 - The skill gets slightly longer. This works against [#236](https://github.com/TzolkinB/skills/issues/236) (skill length), and is accepted for now.
+
+A broader rule was tried first: "anything that could confuse the user is always a `must`". It was rejected. It has no boundary, so a model can use it to skip the filter, and it inflates the `must` count.
 
 ## Alternatives considered
 
