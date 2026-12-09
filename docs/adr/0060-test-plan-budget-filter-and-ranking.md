@@ -1,6 +1,6 @@
 # `test-plan` ranks its cases, filters low-value ones, and stops at about 12
 
-**Status: Proposed (2026-12-09).** From [#283](https://github.com/TzolkinB/skills/issues/283). Related: [#295](https://github.com/TzolkinB/skills/issues/295) (criteria mapping and refactor mode), which this ADR leaves for a later change so the output shape is decided once.
+**Status: Proposed (2026-12-09), tracked in [#316](https://github.com/TzolkinB/skills/issues/316).** From [#283](https://github.com/TzolkinB/skills/issues/283). Related: [#295](https://github.com/TzolkinB/skills/issues/295) (criteria mapping and refactor mode), which this ADR leaves for a later change so the output shape is decided once.
 
 ## Context
 
