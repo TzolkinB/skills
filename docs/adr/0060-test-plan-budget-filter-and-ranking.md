@@ -26,6 +26,8 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 
 **Amendment 5 (2026-12-09), from #43 (two runs).** `must` is now narrow: a wrong number or fact shown, lost data, a failure the user cannot see, or a blocked critical action. Reason: the same ticket got 3 of 9 `must` in one run and 7 of 9 in the next, and #9, #43 and #122 sat near 70-78%, so the mark was not ranking anything. The plan re-checks its marks when most cases are `must`. A case that assumes the answer to an open question is held. A control that sends a write gets one double-submit case, `should`, even when the request is idempotent (the risk is a second request racing the first). One behavior per case line. Every dropped candidate is listed. Layer names come from the project's `CLAUDE.md` when it declares them, and the `/threat-model` footer follows the Goal line's trust boundary. Still Likely, not Confirmed: re-test on #43 and #78.
 
+**Amendment 6 (2026-12-09), from #43 run 3 and #78.** #78 (an umbrella ticket) passed the budget with 14 `must` cases and the plan said to split it, as designed, and found a schema change the ticket never mentioned. Four fixes: a **Layers** line under the Goal defines every layer name; when `must` cases alone pass the budget no `should` stays in the plan; open questions are grouped to about 7; Acceptance Criteria holds criteria only (a new Core Cases section takes the other happy-path cases) and the code-state note is one line. The 14 of 18 `must` share on #78 is still high and is not tightened further until another run.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.
