@@ -47,6 +47,8 @@ The tell of a good plan is that the boundary and rejection cases appear _before_
 - Boundary and rejection cases appear in the plan before anyone writes code to handle them.
 - Every case is assigned the cheapest layer that still proves it — not everything inflated to `e2e`.
 - The plan states acceptance criteria as a contract, not a description of code that already exists.
+- You can stop after "Start here" (the top 3) and still hold the riskiest cases. About 12 cases in total, each marked `must` or `should`.
+- Cases it dropped appear under "Considered, not planned" with a reason. If a plan holds cases that feel like nitpicks, say so in an issue: the filter needs tuning from real runs ([ADR-0060](./adr/0060-test-plan-budget-filter-and-ranking.md)). `--thorough` lifts the budget.
 
 If `test-plan` ever writes to rationalize tests that already pass, or inflates every case to `e2e`, that is a bug — file it. See [Contributing & Support](../README.md#contributing--support).
 
