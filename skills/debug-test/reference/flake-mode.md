@@ -12,6 +12,8 @@ Flake rate = failures / runs. `0/N` → not actually flaky (stop, say so). `N/N`
 ## F2. Quarantine — non-blocking, never deleted
 Recommend moving the test out of the blocking lane while keeping the signal:
 - Tag it (`test.describe`/`test` annotation, e.g. `@flaky`, or a dedicated quarantine project in `playwright.config`) so CI stops blocking on it but still runs and reports it.
+- **Use the project's own tags.** Before you propose one, search the specs, the test config and the CI scripts for tags already in use and how runs filter on them. Reuse that spelling and letter case exactly: a filter can treat `@Smoke` and `@smoke` as different tags, so a typo can drop a test from a run with no error. If tags are typed by hand in many places, suggest one shared list of allowed tags (for example a TypeScript constant or union type) as a follow-up.
+- Check that the new tag does not take the test out of a run it belongs to.
 - Open/keep a tracking note referencing the flake rate.
 - **Never propose `.skip()`-and-forget or deletion.** A flaky test usually guards real behavior; dropping it lets a real regression ship unnoticed with invisible coverage loss. (Deleting *with justification* is `prune-tests`' job, only after a cause is confirmed — not a disposition you reach for here.)
 

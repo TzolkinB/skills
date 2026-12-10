@@ -30,9 +30,10 @@ This is a **subtractive** skill, so it is deliberately **conservative**: it *pro
 8. Apply the **hand-off rule** (see below) before categorizing — anything that smells like false-confidence rather than redundancy goes to `audit-test`, not into this report's prune list.
 9. If `--audit-evidence=<path>` is present in $ARGUMENTS, ingest it (see **Audit-evidence ingestion** below) before categorizing. This can promote a Step 8 Deferred entry into the new **Confirmed Prune (mutation-backed)** category; it never removes an entry from Deferred without a matching execution-confirmed record, and it never touches any other category.
 10. Categorize findings with an explicit prune **confidence** (`high` / `medium` / `low`).
-11. Output the plan. **Do not delete or edit tests.** Applying the plan is a separate, gated step — see Apply Mode.
-12. If `--explain` is present in $ARGUMENTS, append a "Why This Matters" section (see Explain Mode). Otherwise omit it — default output stays lean.
-13. If `--digest` is present in $ARGUMENTS, emit the [shared digest card](../shared/digest-format.md) **instead of** the plan above — the same proposals, trimmed to the three that buy the most, as risk / evidence / action / confidence. This skill's confidence ceiling is **Likely** (a static economy read) — **except** a `Confirmed Prune (mutation-backed)` entry, which carries **Confirmed**: it's grounded in a mutation `audit-test` already ran, not this skill's own static read. A `Deferred` entry is **Unexamined** — deferring it is precisely the admission that nothing here judged it.
+11. For each `rewrite`, look before you propose new code. Search the project for factories, fixtures, helpers and page objects that already do the job, and name them. Then name the **one current pattern** the rewrite should follow: first what the project's instruction files (such as `CLAUDE.md`) say, otherwise what its newer tests do, with one example file. If two patterns compete and nothing says which is current, say so and ask. Do not pick one, and do not bring in a pattern of your own.
+12. Output the plan. **Do not delete or edit tests.** Applying the plan is a separate, gated step — see Apply Mode.
+13. If `--explain` is present in $ARGUMENTS, append a "Why This Matters" section (see Explain Mode). Otherwise omit it — default output stays lean.
+14. If `--digest` is present in $ARGUMENTS, emit the [shared digest card](../shared/digest-format.md) **instead of** the plan above — the same proposals, trimmed to the three that buy the most, as risk / evidence / action / confidence. This skill's confidence ceiling is **Likely** (a static economy read) — **except** a `Confirmed Prune (mutation-backed)` entry, which carries **Confirmed**: it's grounded in a mutation `audit-test` already ran, not this skill's own static read. A `Deferred` entry is **Unexamined** — deferring it is precisely the admission that nothing here judged it.
 
 ## Hand-off rule (boundary with `audit-test` and `coverage-review`)
 
@@ -129,6 +130,7 @@ Default output is a proposal only. `--apply` performs the removals/merges/rewrit
 2. Show the full proposal and require explicit confirmation before touching any file.
 3. Apply only `high`-confidence `remove`/`merge` actions automatically; leave `medium`/`low` and all `rewrite`s for the developer to review as a diff. A `Confirmed Prune (mutation-backed)` entry is `high`-confidence by construction — it's execution-confirmed, not this skill's own static read — so it applies the same as any other high-confidence remove.
 4. Guarantee revert on error or interrupt — never leave the tree dirty. After applying, run the affected tests once and report the result.
+5. **Move, never copy.** A merge or move is done only when the originals are gone. Search for each old test name, and compare the test count before and after with what the plan predicts. If a test would now run twice, or one is missing that the plan did not remove, say so and do not call the apply finished.
 
 Never delete a test in the same pass that flags it. Propose first, apply second, and only on a clean tree.
 
