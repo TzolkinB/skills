@@ -16,6 +16,18 @@ A real user reads only the risks, not the plan, because the plan is too long. Th
 6. **Goal and trust boundary in one line**, and variants grouped into one data-driven case.
 7. **`/threat-model` first** when the feature handles credentials or input that reaches an interpreter or a file path.
 
+**Amendment (2026-12-09), from a first real run (#316).** Cases that already exist carry no `must`/`should` mark and do not count toward the budget. Every case line starts with its status (`missing` or `exists`) so a reader can scan for the new ones. "Start here" lists cases to write or verify and is not repeated below. `over budget` is used only when the budget was exceeded. One line per case. When half or more of the cases exist, they collapse into one "Already covered" line per test file. Each case appears once. Open questions get their own section. One run is a sample: two runs on the same ticket flagged different `missing` cases (#316), so the list is Likely, and a ticket that matters should be run twice.
+
+**Amendment 2 (2026-12-09).** Accessibility cases (keyboard, focus, accessible name, meaning beyond colour) are never dropped because the ticket is silent. They use `component` or `e2e` when a script can check them, and layer `manual`, with a reason, when it cannot.
+
+**Amendment 3 (2026-12-09), from the second #9 run.** Every acceptance criterion is reached by a case or marked covered, so a criterion that names a journey gets a journey case. No `missing` tags when nothing exists yet. Empty sections are left out. A case is held when it guesses the answer to its own open question.
+
+**Amendment 4 (2026-12-09), from two runs (#122, #9).** The covered-at-a-lower-layer test also applies to cases inside the same plan. A higher-layer case stays only for wiring, visibility or the journey, not to repeat a rule a lower layer pins. The `must` marks are not tightened yet: 7/10 and 9/12 on #9 is one ticket, and more runs are needed first.
+
+**Amendment 5 (2026-12-09), from #43 (two runs).** `must` is now narrow: a wrong number or fact shown, lost data, a failure the user cannot see, or a blocked critical action. Reason: the same ticket got 3 of 9 `must` in one run and 7 of 9 in the next, and #9, #43 and #122 sat near 70-78%, so the mark was not ranking anything. The plan re-checks its marks when most cases are `must`. A case that assumes the answer to an open question is held. A control that sends a write gets one double-submit case, `should`, even when the request is idempotent (the risk is a second request racing the first). One behavior per case line. Every dropped candidate is listed. Layer names come from the project's `CLAUDE.md` when it declares them, and the `/threat-model` footer follows the Goal line's trust boundary. Still Likely, not Confirmed: re-test on #43 and #78.
+
+**Amendment 6 (2026-12-09), from #43 run 3 and #78.** #78 (an umbrella ticket) passed the budget with 14 `must` cases and the plan said to split it, as designed, and found a schema change the ticket never mentioned. Four fixes: a **Layers** line under the Goal defines every layer name; when `must` cases alone pass the budget no `should` stays in the plan; open questions are grouped to about 7; Acceptance Criteria holds criteria only (a new Core Cases section takes the other happy-path cases) and the code-state note is one line. The 14 of 18 `must` share on #78 is still high and is not tightened further until another run.
+
 ## Consequences
 
 - A shorter plan with a visible record of what was cut. Dropping a case becomes a decision the reader can reverse, not a silent loss.
