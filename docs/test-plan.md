@@ -8,7 +8,7 @@
 
 `test-plan` turns a feature description or a ticket into a plan you write before the code. The plan is a contract: "this behavior will work this way." It breaks the feature into acceptance criteria, a happy path, edge cases, unhappy paths, and preconditions. It assigns every case the cheapest test layer that still proves it: `unit`, `component`, `integration`, `e2e`, or `manual` (for what a script cannot judge, such as whether the focus order makes sense). If your project's `CLAUDE.md` names its own layers, the plan uses those names and prints a **Layers** line that defines them.
 
-The plan is short on purpose. It keeps about 12 new cases, marks each `must` or `should`, and lists the cases it cut with a reason. It also checks which tests already exist and marks each case `exists` or `missing`.
+The plan is short on purpose. It keeps about 12 new cases, marks each `must` or `should`, and lists the cases it cut with a reason. It also checks which tests already exist and marks each case `exists` or `missing`. A **Reuse** line names the test helpers you already have that fit the new cases.
 
 Its value is that it forces a definition of _done and correct_ up front, when disagreement is cheap. The alternative is reverse-engineering that definition from whatever tests the code happens to make green. `test-plan` sits at the front of the QA flow. The other skills judge tests that already exist. This skill decides what those tests need to be.
 

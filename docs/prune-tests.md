@@ -10,6 +10,8 @@
 
 `prune-tests` is the **subtractive** counterpart to [`coverage-review`](./coverage-review.md). It is deliberately **conservative**. It proposes a categorized plan, and it deletes nothing by default. When a case is uncertain, it keeps the test — matching setup is not matching meaning. It does not re-derive whether a test protects its behavior. That is [`audit-test`](./audit-test.md)'s job. `prune-tests` hands off anything that looks like false confidence, instead of judging it here.
 
+A proposed rewrite names the existing helpers it should use and the project's current test pattern. If two patterns compete, it asks you. After `--apply` merges or moves tests, it checks that the originals are gone, so nothing runs twice.
+
 ## When to use it
 
 | Your situation | Where to go |
