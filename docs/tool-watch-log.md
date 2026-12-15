@@ -74,6 +74,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-23  16.4.0 → 16.4.0 ⚑ same unreleased `develop` version block grew: new `cypress open --headless` + `cypress tap` session support explicitly so "an AI coding agent" can drive tests (PR #35376) — a new Feature, not a bugfix
 - 2026-12-14  check method broken: `develop/cli/CHANGELOG.md` is now a one-paragraph redirect stub with no version entries. Diagnostic-only read of `cypress-io/cypress-documentation`'s `docs/app/releases/changelog.mdx` shows top 3 blocks (16.5.1, 16.5.0, 16.4.0) add no new prompt/AI capability — no trigger found by inspection, but the documented check needs a human to repoint it
 - 2026-12-14  check repointed to `cypress-io/cypress-documentation` `docs/app/releases/changelog.mdx` (from #311); top version 16.5.1, no new AI capability
+- 2026-12-14  manual review (#284, T1): 16.4.0 released 2026-11-25; `cypress open --headless` lets an agent drive `cypress tap` with no window. `tap` is free, beta, needs no account. `edge-review.md` and `orchestration-map.md` updated
 
 ## Kane / LambdaTest
 - 2026-07-23  baseline kane-cli 0.6.2; evidence-cli 0.1.6
