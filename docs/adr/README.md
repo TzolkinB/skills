@@ -103,6 +103,7 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 | [0059](0059-qa-pass-reads-the-audit-report-it-does-not-run-the-audit.md) | `qa-pass` reads an `audit-test` report (bound to `HEAD` by SHA); it does not run the audit | Accepted 2026-12-09 |
 | [0060](0060-test-plan-budget-filter-and-ranking.md) | `test-plan` ranks its cases, filters low-value ones, and stops at about 12 | Proposed 2026-12-09 |
 | [0061](0061-suite-hygiene-rules-reuse-tags-one-pattern.md) | Skills that propose test changes reuse what the project already has | Proposed 2026-12-10 |
+| [0062](0062-audit-test-mock-data-mode.md) | `audit-test` can change a test's mock data when it cannot change the app's code | Proposed 2026-12-10 |
 
 ## By area
 
