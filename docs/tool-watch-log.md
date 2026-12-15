@@ -74,6 +74,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-16  16.3.0 → 16.4.0 (`webpack-dev-server` 6 support for Angular 22.2, perf/bugfixes; no `prompt`/`AI` mention in top block; routine)
 - 2026-11-23  16.4.0 → 16.4.0 ⚑ same unreleased `develop` version block grew: new `cypress open --headless` + `cypress tap` session support explicitly so "an AI coding agent" can drive tests (PR #35376) — a new Feature, not a bugfix
 - 2026-12-14  check method broken: `develop/cli/CHANGELOG.md` is now a one-paragraph redirect stub with no version entries. Diagnostic-only read of `cypress-io/cypress-documentation`'s `docs/app/releases/changelog.mdx` shows top 3 blocks (16.5.1, 16.5.0, 16.4.0) add no new prompt/AI capability — no trigger found by inspection, but the documented check needs a human to repoint it
+- 2026-12-14  check repointed to `cypress-io/cypress-documentation` `docs/app/releases/changelog.mdx` (from #311); top version 16.5.1, no new AI capability
 
 ## Kane / LambdaTest
 - 2026-07-23  baseline kane-cli 0.6.2; evidence-cli 0.1.6
@@ -106,3 +107,6 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 
 ## Schema validators (sclavijosuero)
 - 2026-10-26  playwright-schema-validator 1.0.0 → 1.1.0
+
+## Matt Pocock's skills
+- 2026-12-07  README restructured into Engineering/Productivity sections split by User-invoked/Model-invoked; inventory grew 9 → 27 skills; `diagnosing-bugs` still present (leg a intact, not a trigger); no new QA/test-quality-shaped entry found (leg b not tripped); routine
