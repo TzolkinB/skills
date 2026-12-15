@@ -95,6 +95,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-11-16  0.6.2 → 0.6.6 (patch only, same minor; routine)
 - 2026-11-17  manual read of 0.6.0 release notes (#279; Elastic-2.0, behaviour only): planning, blocked-page recovery, late-render waits; output still Playwright/CodeceptJS specs. Author-row text holds, no edit
 - 2026-12-14  0.6.6 → 0.7.2 ⚑ minor version changed (0.x)
+- 2026-12-14  manual review of 0.7.0 to 0.7.2 release notes and docs (#323, T1; behaviour only): adds `prima-cli`, an agent-facing browser checker with model-judged verdicts, plus deeper API exploration. License unchanged (Elastic-2.0). `edge-review.md` gained a trend row
 
 ## mewt (Trail of Bits)
 - 2026-10-22  baseline 4.0.0 (promoted from the discovery log)
