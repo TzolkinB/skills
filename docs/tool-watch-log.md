@@ -103,6 +103,7 @@ Kane's `kane-cli` weekly bumps are summarised, not listed one by one.
 - 2026-10-22  baseline @shiplightai/mcp 0.2.3 (promoted from the discovery log)
 - 2026-11-23  0.2.3 → 0.2.4 (routine patch bump) ⚑ license changed MIT → Elastic-2.0 on this release — not covered by the numbered version-trigger rule, flagged separately for clean-room relevance
 - 2026-12-14  0.2.4 → 0.3.0 ⚑ minor version changed (0.x); license changed Elastic-2.0 → Apache-2.0 on this release (now permissive again)
+- 2026-12-14  manual review of 0.3.0 (#312, T1): LICENSE file is Apache-2.0; adds native Android and iOS sessions; MCP server needs no AI key; linked source repo returns 404; site sells paid plans and names no Cloud shutdown
 
 ## Schema validators (sclavijosuero)
 - 2026-10-26  playwright-schema-validator 1.0.0 → 1.1.0
