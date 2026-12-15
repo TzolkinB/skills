@@ -6,7 +6,7 @@
 
 | Trend | Evidence |
 |---|---|
-| First-party agents absorb authoring, planning and healing | Playwright planner/generator/healer unchanged since 1.56 but now with WebMCP (1.64); Cypress `cy.prompt` is metered, 100 free runs a month (T1). They push toward green and audit nothing. |
+| First-party agents absorb authoring, planning and healing | Playwright planner/generator/healer unchanged since 1.56 but now with WebMCP (1.64); Cypress `cy.prompt` is metered, 100 free runs a month (T1). Cypress also gives coding agents free tools: `cypress tap` (beta) runs a spec and reads its failures, headless since 16.4.0, and AI Skills write, fix and review tests (T1, 2026-12-14). They push toward green, and none describes a check that a passing test would fail on broken code. |
 | Mutation tools add an AI repair loop | Tautest 2.x writes a fix prompt for a surviving mutant and verifies a candidate test kills it by rerunning Stryker (T2). Still unit-only (Vitest/Jest). |
 | TEA moves from planning toward a CI gate and self-evaluation | v3.4.0 has a headless review gate with a verdict and `--github` check runs, plus an evaluation harness (T2). Its `trace` gate still counts coverage only (presence gap holds). |
 | Verdict SaaS appears | AxonQA: ready / ready with accepted risks / not ready, with evidence (T1, vendor claims; rules not public). Kane: open `.evidence` pack; `evidence-cli` 0.2.0 adds `evidence verdict`, which judges a sealed pack against a policy of gates over run metrics (pass rate, failures, flaky flag) and writes a separate verdict file. No cryptographic signing (the pack is hashed and zipped, not signed) and no check that a passing test would fail on broken code (T2, read 2026-11-17). |
@@ -23,7 +23,7 @@
 | Exposure | Why |
 |---|---|
 | **Gate's verdict** | The repo's own position (ADR-0038/0010) is that Gate aggregates and does not execute. TEA's CI gate and AxonQA both ship a verdict with a polished surface (PR comments, check runs). If either adds a credibility input, the gap narrows. |
-| **A vendor adds a credibility audit** | Neither Playwright nor Cypress audits today (T1). A first-party "would this test fail" check would sit on the best distribution. |
+| **A vendor adds a credibility audit** | Neither Playwright nor Cypress runs a "would this test fail" check today (T1). Cypress already ships a read-only test review skill (`cypress-explain`). A first-party check of this kind would sit on the best distribution. |
 | **mewt or Stryker get practical for E2E** | Parallelism, per-mutant rebuild and targeting are the missing pieces. None is present in mewt 4.0.0 (T2). |
 | **Claims that age** | The Tautest label was 3 months stale and two tools shared the name Exspec. The watch exists to catch this. |
 
