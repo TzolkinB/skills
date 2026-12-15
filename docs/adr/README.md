@@ -102,6 +102,7 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 | [0058](0058-audit-test-slow-run-cap-and-throw-first.md) | `audit-test` caps slow runs (2× normal, process-group kill); throw-first declined as a default step | Accepted 2026-11-25 |
 | [0059](0059-qa-pass-reads-the-audit-report-it-does-not-run-the-audit.md) | `qa-pass` reads an `audit-test` report (bound to `HEAD` by SHA); it does not run the audit | Accepted 2026-12-09 |
 | [0060](0060-test-plan-budget-filter-and-ranking.md) | `test-plan` ranks its cases, filters low-value ones, and stops at about 12 | Proposed 2026-12-09 |
+| [0061](0061-suite-hygiene-rules-reuse-tags-one-pattern.md) | Skills that propose test changes reuse what the project already has | Proposed 2026-12-10 |
 
 ## By area
 
@@ -116,7 +117,7 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 - **Gate and the evidence bundle** — [0028](0028-witness-gate-skill-mvp1.md), [0029](0029-witness-parsed-audit-test-graduation.md), [0030](0030-witness-cypress-ingest.md), [0031](0031-witness-evidence-bundle-v0.1-empty-result.md), [0033](0033-witness-internal-identifier-rename.md), [0034](0034-proven-confirmed-taxonomy-rename.md), [0035](0035-gate-examined-floor.md), [0037](0037-gate-evidence-integrity.md), [0040](0040-widen-gate-signed-scope-to-entries.md), [0042](0042-gate-rejected-credibility-state-and-freshness-floor.md), [0043](0043-report-to-commit-provenance-over-git-timestamp.md), [0050](0050-tea-trace-converts-from-its-phase-1-json-never-its-markdown.md)
 - **Skill evals** — [0022](0022-skill-eval-harness-asserts-tokens-judges-prose.md), [0024](0024-skill-evals-change-detection-report-first-ci.md), [0026](0026-live-evals-opt-in-pr-and-scheduled-drift.md), [0051](0051-live-eval-fixtures-materialize-as-a-permanent-git-ref.md)
 - **Packaging and release** — [0006](0006-bundled-two-plugin-marketplace-repo.md), [0008](0008-release-discipline.md), [0032](0032-flatten-to-single-kimbell-skills-plugin.md)
-- **Cross-cutting internals** — [0015](0015-shared-behavior-contract-read-with-merge-go-plan.md)
+- **Cross-cutting internals** — [0015](0015-shared-behavior-contract-read-with-merge-go-plan.md), [0061](0061-suite-hygiene-rules-reuse-tags-one-pattern.md)
 
 ## Adding one
 

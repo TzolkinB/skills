@@ -27,7 +27,7 @@ import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const EVALS_ROOT = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(EVALS_ROOT, '../..');
+const REPO_ROOT = resolve(EVALS_ROOT, '..');
 
 // Conservative — only the clearest hollow phrases, since the goal is a signal a
 // human reviews, not a firehose. Extend as real no-ops surface.
@@ -77,9 +77,11 @@ if (selfTest) {
   const reviews = findings.filter((f) => f.level === 'review').length;
   const errors = findings.filter((f) => f.level === 'error').length;
   const roErrors = findings.filter((f) => f.level === 'error' && /read-only leaf/.test(f.msg)).length;
-  const passed = reviews >= 1 && errors >= 1 && roErrors >= 2;
+  // The default scan and the report paths both hang off REPO_ROOT; it once pointed one level too high.
+  const rootOk = existsSync(resolve(REPO_ROOT, '.claude-plugin/plugin.json'));
+  const passed = reviews >= 1 && errors >= 1 && roErrors >= 2 && rootOk;
   console.log(
-    `\nself-test: seeded no-op detected=${reviews >= 1}, dead link detected=${errors >= 1}, read-only-leaf guard detected=${roErrors >= 2} → ${passed ? 'OK' : 'BROKEN'}`,
+    `\nself-test: seeded no-op detected=${reviews >= 1}, dead link detected=${errors >= 1}, read-only-leaf guard detected=${roErrors >= 2}, repo root found=${rootOk} → ${passed ? 'OK' : 'BROKEN'}`,
   );
   process.exit(passed ? 0 : 1);
 }

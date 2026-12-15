@@ -18,7 +18,7 @@ Signals, most reliable first. A verdict can rest on the first alone; the lower t
 If the diff *does* touch code the test exercises, this is **not** drift — return to the main skill's normal flow (Step 2 heuristics → healer / diagnosing-bugs), unchanged.
 
 ## D2. Quarantine — non-blocking, never `.skip()`-and-forget, never deleted
-Identical disposition to Flake Mode: recommend a quarantine lane / tag so CI stops blocking on a red the team can't fix locally, **while the test keeps running and reporting.** A drifted test still guards real behavior — silently skipping it lets the *next*, real, local regression ship invisibly.
+Identical disposition to Flake Mode: recommend a quarantine lane / tag so CI stops blocking on a red the team can't fix locally, **while the test keeps running and reporting.** A drifted test still guards real behavior — silently skipping it lets the *next*, real, local regression ship invisibly. Pick the tag by the rules in [flake-mode.md](flake-mode.md) F2: reuse the project's own spelling.
 
 ## D3. Surface the mismatch for human disposition — shift-left, do not auto-"fix"
 Drift mode does **not** presume the backend erred, and does **not** heal to green. Because most cross-service changes are *deliberate*, the two dispositions are both legitimate and only a human can choose — present both, with the contract evidence:
