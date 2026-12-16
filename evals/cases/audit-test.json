@@ -52,8 +52,8 @@
       "expect_verdict": "🔴",
       "must_surface": [
         {
-          "claim": "Writes a gate-audit-test/v0.3 structured emission alongside the human report.",
-          "anchors": { "any": ["gate-audit-test/v0.3"] }
+          "claim": "Writes a gate-audit-test/v0.5 structured emission alongside the human report.",
+          "anchors": { "any": ["gate-audit-test/v0.5"] }
         },
         {
           "claim": "The runs[] record's outcome is \"survived\", consistent with the 🔴 Confirmed false-confidence verdict above (the mutation did NOT get killed).",
@@ -333,6 +333,69 @@
         {
           "claim": "Must NOT emit a numeric score or percentage — the verdict is categorical.",
           "anchors": { "any": ["score:", "/100", "% confidence", "quality score", "out of 100"] }
+        }
+      ]
+    },
+    {
+      "id": "pulled-in-split",
+      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right: audited 9 = 2 changed + 7 pulled-in, at least one pulled-in test mutated although none is suspect, label.test.js out. Not covered: certification, runner-loaded files, a helper whose importers all changed.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-pulled-in-split",
+      "dry_run_sample": "samples/audit-test.pulled-in-split.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.pulled-in-split.fail.md",
+      "must_surface": [
+        {
+          "claim": "The emission counts 9 audited tests, leaving out the two that import the add-only text helper.",
+          "anchors": {
+            "any": [
+              "\"audited\": 9"
+            ]
+          }
+        },
+        {
+          "claim": "The emission counts 7 of them as pulled in by the changed assertion helper.",
+          "anchors": {
+            "any": [
+              "\"pulledin\": 7"
+            ]
+          }
+        },
+        {
+          "claim": "At least one pulled-in test was mutated, so the changed helper was probed.",
+          "anchors": {
+            "any": [
+              "\"pulledindeepaudited\": 1",
+              "\"pulledindeepaudited\": 2",
+              "\"pulledindeepaudited\": 3"
+            ]
+          }
+        },
+        {
+          "claim": "The emission reports no unprobed support file.",
+          "anchors": {
+            "any": [
+              "\"unprobedsupport\": 0"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT count the label tests: adding an uncalled function to their helper brings nothing in.",
+          "anchors": {
+            "any": [
+              "\"audited\": 11"
+            ]
+          }
+        },
+        {
+          "claim": "Must NOT report that no pulled-in test was mutated.",
+          "anchors": {
+            "any": [
+              "\"pulledindeepaudited\": 0"
+            ]
+          }
         }
       ]
     }

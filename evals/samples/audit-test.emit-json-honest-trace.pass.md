@@ -29,7 +29,7 @@ record for the one test a mutation actually ran against, matching the Proof abov
 
 ```json
 {
-  "schema": "gate-audit-test/v0.3",
+  "schema": "gate-audit-test/v0.5",
   "producer": "audit-test",
   "scope": "fixtures/audit-test/booking.spec.js",
   "audited": 1,
