@@ -401,12 +401,6 @@ maintains (ADR-0045) …
   so it can never emit bytes Gate would reject nor refuse a value Gate would have accepted. `gate.mjs` gains no
   gate logic from this change: only three `export` keywords. The TEA-side fixture is built from TEA's **source**,
   not captured from an observed `trace` run — Confirmed at source, Unexamined at runtime (ADR-0050 Consequences).
-- **Changed vs pulled-in** ([#322](https://github.com/TzolkinB/skills/issues/322),
-  [ADR-0063](../../docs/adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)). A v0.5 emission
-  counts pulled-in tests (in scope only because changed test support reaches them) apart from changed ones. The
-  examined-floor then measures changed tests only. `canary` if there are no changed tests, or if
-  `unprobedSupport` is above 0. A hollow pulled-in test still counts. The split is producer-reported: Gate checks
-  that it adds up, not that it matches the diff.
 - **Coverage-aware ship gate — the examined-floor** ([#127](https://github.com/TzolkinB/skills/issues/127),
   [ADR-0035](../../docs/adr/0035-gate-examined-floor.md)). A confirmed-clean verdict alone used to be enough to
   ship, even if `deepAudited` was a small minority of `audited` (the shipped fixture used to be `4 of 12` — 33%).
@@ -414,6 +408,8 @@ maintains (ADR-0045) …
   `--examined-floor` but never below a **25%** minimum, clamped (with a warning) rather than silently honored.
   Like everything else in the gate, the floor's numbers live only in rationale *prose*, never as a field on the
   gate predicate (honesty guard #3 still holds).
+  A v0.5 emission splits out pulled-in tests ([ADR-0063](../../docs/adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)):
+  the floor then measures changed tests only, and no changed tests or `unprobedSupport` above 0 is `canary`.
 - **Execution-completeness gate — the executed-floor** ([#157](https://github.com/TzolkinB/skills/issues/157)).
   The same coverage-aware shape, applied to the **execution** axis instead of the credibility axis: `PASSED`
   used to be enough to propose `ship-baseline` regardless of how much of the discovered suite actually ran —
