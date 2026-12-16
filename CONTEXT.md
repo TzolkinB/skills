@@ -60,7 +60,9 @@ mechanism, not the question it answers).
 **Certification run**:
 An opt-in `audit-test` mode (`--certify`) that deep-audits a **representative random sample sized to the
 examined-floor across all triaged tests ∪ the flagged suspects**, so `deepAudited / audited` can clear the
-floor *legitimately* and a `ship` recommendation stands on breadth evidence. It answers "is the suite broadly
+floor *legitimately* and a `ship` recommendation stands on breadth evidence. With a split, the sample and the
+floor cover **changed** tests (in scope through their own file) and leave out **pulled-in** tests (in scope only
+through changed test support) ([ADR-0063](docs/adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)). It answers "is the suite broadly
 trustworthy enough to stake a release on?", the question `ship` actually asks, and the breadth the diagnostic
 funnel deliberately doesn't spend
 ([ADR-0041](docs/adr/0041-audit-test-certification-mode-verdict-semantics.md)).

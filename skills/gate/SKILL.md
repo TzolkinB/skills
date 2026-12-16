@@ -199,7 +199,8 @@ assumed from context. Then interpret it honestly:
     ([#127](https://github.com/TzolkinB/skills/issues/127),
     [ADR-0038](../../docs/adr/0038-gate-trust-boundary-and-examined-floor-population.md)). Run audit-test's
     certification mode (`--certify`) for a representative-breadth verdict, or re-gate with a consciously lower
-    `--examined-floor` (never below 25%) to accept this narrower certified scope.
+    `--examined-floor` (never below 25%) to accept this narrower certified scope. Neither helps when a v0.5 run has
+    no changed tests or an unprobed support file.
   - **execution incomplete (below the executed-floor)**: an execution suite reported `PASSED` (or `WARNED`),
     but the tests it actually ran are a small fraction of what the framework discovered — skipped/pending
     dominate (e.g. `expected:1, skipped:999`). The rationale always states the executed-vs-discovered split for
@@ -213,7 +214,7 @@ assumed from context. Then interpret it honestly:
   [#157](https://github.com/TzolkinB/skills/issues/157) — the discovered count is self-reported, so a
   discovery/filter/config change that quietly narrows the suite before the report is written isn't caught),
   **and** a *parsed* `audit-test` verdict is `PASSED` + `confirmed` **and** the deep-audited fraction clears the
-  examined-floor (`deepAudited`/`audited` ≥ 50% by default): the deep audits ran, killed their mutations, found
+  examined-floor (`deepAudited`/`audited` ≥ 50% by default, changed tests only under a v0.5 split): the deep audits ran, killed their mutations, found
   no hollow tests **among the deep-audited subset**, and that subset was big enough to call the result honest.
   This proves that subset, not the whole suite — `unexamined` tests are *not* evidence of health, and the
   report states the examined/unexamined split so the scope is never oversold. This is the one path to `ship`,

@@ -200,7 +200,7 @@ export function auditTestEntry(markdown) {
 // the label HERE (not trusting a skill-supplied label) is what makes the theater
 // guard structural: a run that deep-audited nothing derives `unexamined` → the gate
 // floors it at canary, so a parsed-but-vacuous audit still cannot reach `ship`.
-const AUDIT_EMISSION_SCHEMA = 'gate-audit-test/v0.4'; // exact match — the published schema pins `schema` to this const; v0.3 = ADDITIVE optional `runs[]` trace (#140/#142, ADR-0037 §3); v0.4 = ADDITIVE optional `commitSha`/`dirty` (#177, ADR-0043) — the git commit the audit ran against, captured by the model at audit time via `git rev-parse HEAD`/`git status --porcelain`
+const AUDIT_EMISSION_SCHEMA = 'gate-audit-test/v0.4'; // exact match, never a prefix; v0.3 = ADDITIVE optional `runs[]` trace (#140/#142, ADR-0037 §3); v0.4 = ADDITIVE optional `commitSha`/`dirty` (#177, ADR-0043) — the git commit the audit ran against, captured by the model at audit time via `git rev-parse HEAD`/`git status --porcelain`
 // The published schema accepts this v0.4 string or the v0.5 one below.
 // v0.5 = ADDITIVE changed/pulled-in split (#322, ADR-0063). v0.4 stays accepted, without the split.
 const AUDIT_SPLIT_SCHEMA = 'gate-audit-test/v0.5';
@@ -972,13 +972,13 @@ export function gate(bundle, { examinedFloor, executedFloor, maxAgeMinutes } = {
             ? `audit-test PASSED + confirmed but ${blocker} → canary (#322) — ${auditScope(audit)}`
             : confirmedClean
               ? `audit-test PASSED + confirmed but only ${examinedPct}% examined (${examined} of ${population} ${split ? 'changed' : 'triaged'} tests) → canary (a diagnostic run — no problems found among the suspects it examined, which is not a certification of the whole suite; below the ${floor}% examined-floor — coverage-aware ship gate, #127)`
-            : auditResult === 'FAILED'
-              ? 'audit-test FAILED (confirmed false-confidence) → canary (a hollow test — fix it; not a red build)'
-              : auditResult === 'WARNED'
-                ? 'audit-test WARNED (likely-hollow / baseline-lock) → canary (credibility concern — a human must confirm)'
-                : label === 'unexamined'
-                  ? 'audit-test PASSED but examined nothing (deep-audited 0) → canary (no proof of credibility — theater guard)'
-                  : 'audit-test PASSED but reasoning-only (env not runnable) → canary (short of execution proof)',
+              : auditResult === 'FAILED'
+                ? 'audit-test FAILED (confirmed false-confidence) → canary (a hollow test — fix it; not a red build)'
+                : auditResult === 'WARNED'
+                  ? 'audit-test WARNED (likely-hollow / baseline-lock) → canary (credibility concern — a human must confirm)'
+                  : label === 'unexamined'
+                    ? 'audit-test PASSED but examined nothing (deep-audited 0) → canary (no proof of credibility — theater guard)'
+                    : 'audit-test PASSED but reasoning-only (env not runnable) → canary (short of execution proof)',
     );
     pushDirtyDisclosure(rationale, 'audit-test', audit);
   } else if (audit && audit.predicate?.verdict?.rejected) {

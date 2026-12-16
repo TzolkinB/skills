@@ -11,6 +11,12 @@ A modified helper brings every test file that imports it into `--changed`, and G
 all of them. Two real PRs scored 3% and 5% examined while every mutated test caught its break. A browser suite
 cannot mutate hundreds of tests per PR, so nearly every PR got `canary`.
 
+## Considered options
+
+- **Lower the floor:** rejected in ADR-0055, and 5% is below any sensible minimum.
+- **`--certify` on every PR:** too slow for browser tests.
+- **Separate PR and release modes:** not needed once the counts are split.
+
 ## Decision
 
 1. The emission (`gate-audit-test/v0.5`) adds `pulledIn`, `pulledInDeepAudited` and `unprobedSupport`. A test in
@@ -23,18 +29,12 @@ cannot mutate hundreds of tests per PR, so nearly every PR got `canary`.
 6. v0.4 is still accepted and behaves as before. v0.4 carrying a new count is rejected, and so is v0.5 missing one.
 7. A `ship` line says it covers changed tests only and shows both counts.
 
-## Limits
+## Consequences
 
 - The split comes from a model reading the diff. Gate checks the arithmetic, not the truth.
 - "At least one test" is per support file, not per edited function, and one test can miss a weakened assertion
   that others rely on.
 - An older Gate rejects a v0.5 emission rather than ignoring the split.
-
-## Alternatives considered
-
-- **Lower the floor:** rejected in ADR-0055, and 5% is below any sensible minimum.
-- **`--certify` on every PR:** too slow for browser tests.
-- **Separate PR and release modes:** not needed once the counts are split.
 
 ## Clean-room note
 
