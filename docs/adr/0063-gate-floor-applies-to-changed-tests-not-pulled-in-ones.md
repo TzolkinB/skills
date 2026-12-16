@@ -40,6 +40,19 @@ cannot mutate hundreds of tests per PR, so nearly every PR got `canary`.
   that others rely on.
 - An older Gate rejects a v0.5 emission rather than ignoring the split.
 
+## First recount (2026-12-16)
+
+One PR from a private web app (not one of the two above), diagnostic `--changed` run, 8 mutations, all killed:
+
+| Rule | Examined | Gate |
+|---|---|---|
+| Before | 8 of 690 (1%) | `canary` |
+| This ADR | 6 of 102 changed (6%) | `canary` |
+
+The split removes 588 pulled-in tests but does not by itself reach the floor. Of the 102 changed tests, 46 are in a
+new file and 56 came in through ADR-0055's whole-file fallback. Reaching 50% takes 51 changed tests examined. The
+run also did not read the pulled-in tests other than the 2 it probed, although `audited` means triaged.
+
 ## Clean-room note
 
 No other tool's code, text or idea was used.
