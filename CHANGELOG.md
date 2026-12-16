@@ -23,6 +23,8 @@ change can be traced back to its source without a git-log search.
 
 ### Changed
 
+- [#322](https://github.com/TzolkinB/skills/issues/322) `TBD` **A changed test helper no longer puts `ship` out of reach** ([ADR-0063](docs/adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md), proposed). Gate's examined-floor now measures changed tests only. Tests pulled in by changed support are counted apart, and each modified support file needs at least one of them mutated. `/audit-test` writes `gate-audit-test/v0.5`; Gate still accepts v0.4.
+
 - [#320](https://github.com/TzolkinB/skills/pull/320) `f928100` **Skills that propose test changes reuse what your project already has** ([ADR-0061](docs/adr/0061-suite-hygiene-rules-reuse-tags-one-pattern.md), proposed). `/debug-test` reuses your tag spelling and case. `/test-plan`, `/coverage-review` and `/prune-tests` name existing factories, fixtures, helpers and page objects. `/prune-tests` rewrites follow your current test pattern and ask when two compete, and `--apply` checks that merged tests' originals are gone.
 
 ### Fixed

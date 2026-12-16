@@ -98,7 +98,7 @@ Close every report — single-test, batch, or `--digest` ([shared card](../share
 ## Structured emission (`--emit-json=<path>`) — for the Gate skill
 
 When `--emit-json=<path>` is present in $ARGUMENTS, **also** write the run's provenance tally as a small
-`gate-audit-test/v0.4` JSON file at that path — *in addition to* the human report, which is unchanged. This is
+`gate-audit-test/v0.5` JSON file at that path — *in addition to* the human report, which is unchanged. This is
 the **parsed** credibility input the Gate skill (`/gate`) ingests: a *parsed* confirmed-clean verdict is
 the only thing that lets Gate lift a release decision to `ship` (the B→A graduation,
 [ADR-0029](../../docs/adr/0029-witness-parsed-audit-test-graduation.md)). Emit **only the counts** — never a
@@ -107,7 +107,7 @@ prose scrape and never a confidence number; Gate derives the category itself
 
 ```json
 {
-  "schema": "gate-audit-test/v0.4",
+  "schema": "gate-audit-test/v0.5",
   "producer": "audit-test",
   "scope": "--changed (7 of 12 tests in 3 files: 2 by changed lines, 3 via whole-file fallback, 2 via changed support file)",
   "commitSha": "a1b2c3d4e5f6...",
@@ -119,6 +119,9 @@ prose scrape and never a confidence number; Gate derives the category itself
   "likelyHollow": 1,
   "baselineLock": 1,
   "unexamined": 42,
+  "pulledIn": 30,
+  "pulledInDeepAudited": 1,
+  "unprobedSupport": 0,
   "runs": [
     {
       "test": "<file>::<test name>",
@@ -141,6 +144,13 @@ particular, if you deep-audited nothing, `deepAudited` is `0` (Gate derives `une
 never reach `ship`). For an **INCONCLUSIVE** run (no recognized test files), emit all-zero counts. Emission is
 mechanical bookkeeping of the verdicts you already assigned — it introduces **no** new judgment, so it works in
 single-test mode too (the tally is just that one test's class).
+
+### Changed vs pulled-in (`pulledIn`, `pulledInDeepAudited`, `unprobedSupport`)
+
+All three are required in v0.5. Under `--changed` they follow rules 7 and 8 of the population section in
+[Batch mode](reference/batch-mode.md): `pulledIn` is how many of `audited` are pulled-in, `pulledInDeepAudited`
+is how many of those you mutated, and `unprobedSupport` is how many modified support files had none mutated.
+Every other run emits `0` for all three. Gate rejects counts that do not add up.
 
 ### Commit provenance (`commitSha`/`dirty`) — optional, for Gate's report-to-commit cross-check
 

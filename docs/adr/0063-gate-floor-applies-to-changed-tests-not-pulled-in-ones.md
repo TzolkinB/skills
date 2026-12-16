@@ -1,0 +1,41 @@
+# Gate's examined-floor applies to changed tests, not pulled-in ones
+
+**Status: Proposed (2026-12-16).** From [#322](https://github.com/TzolkinB/skills/issues/322). Amends
+[ADR-0035](0035-gate-examined-floor.md) and [ADR-0038](0038-gate-trust-boundary-and-examined-floor-population.md)
+(what the floor measures, and what `--certify` samples under `--changed`) and
+[ADR-0055](0055-audit-test-changed-counts-tests-with-changed-lines.md) (decisions 1 and 4).
+
+## Context
+
+A modified helper brings every test file that imports it into `--changed`, and Gate measured the floor against
+all of them. Two real PRs scored 3% and 5% examined while every mutated test caught its break. A browser suite
+cannot mutate hundreds of tests per PR, so nearly every PR got `canary`.
+
+## Decision
+
+1. The emission (`gate-audit-test/v0.5`) adds `pulledIn`, `pulledInDeepAudited` and `unprobedSupport`. A test in
+   scope through its own file is **changed**, even if it also imports a changed helper.
+2. The floor is changed tests examined over changed tests. Floor, default and clamp are unchanged.
+3. No changed tests means `canary`.
+4. Each modified support file that pulled tests in needs at least one of them mutated, else `canary`. A change to
+   runner-loaded config pulls in the whole suite and follows the same rule.
+5. A support file whose diff only adds declarations brings nothing in.
+6. v0.4 is still accepted and behaves as before. v0.4 carrying a new count is rejected, and so is v0.5 missing one.
+7. A `ship` line says it covers changed tests only and shows both counts.
+
+## Limits
+
+- The split comes from a model reading the diff. Gate checks the arithmetic, not the truth.
+- "At least one test" is per support file, not per edited function, and one test can miss a weakened assertion
+  that others rely on.
+- An older Gate rejects a v0.5 emission rather than ignoring the split.
+
+## Alternatives considered
+
+- **Lower the floor:** rejected in ADR-0055, and 5% is below any sensible minimum.
+- **`--certify` on every PR:** too slow for browser tests.
+- **Separate PR and release modes:** not needed once the counts are split.
+
+## Clean-room note
+
+No other tool's code, text or idea was used.

@@ -65,9 +65,9 @@ reads `PASSED` and is capped at `canary` by the **executed-floor**, not treated 
 ([#157](https://github.com/TzolkinB/skills/issues/157); see Step 3).
 
 - **audit-test verdict** (optional) — two grades of credibility evidence, best first:
-  - **Parsed emission** (`--audit-test-json`): a `gate-audit-test/v0.4` tally written by `/audit-test --emit-json=<path>`.
+  - **Parsed emission** (`--audit-test-json`): a `gate-audit-test/v0.5` (or v0.4) tally written by `/audit-test --emit-json=<path>`.
     This is the **graduated** input — a *parsed* confirmed-clean verdict that also clears the **examined-floor**
-    (`deepAudited`/`audited` ≥ 50% by default) is the only thing that can lift the ceiling to `ship`
+    (`deepAudited`/`audited` ≥ 50% by default; with a v0.5 split, changed tests only, and no unprobed support file) is the only thing that can lift the ceiling to `ship`
     ([#127](https://github.com/TzolkinB/skills/issues/127), [ADR-0035](../../docs/adr/0035-gate-examined-floor.md)).
   - **Opaque report** (`--audit-test`): a Markdown report from a prior `/audit-test` run. Carried verbatim but not
     machine-read → caps the decision at `canary` (`human-must-read`).
@@ -333,7 +333,7 @@ maintains (ADR-0045) …
   the flaky (WARNED) signal by scanning per-test `attempts[]` for a failed-then-passed retry — the metric is
   labelled `flakyDerived` in the bundle to say so. (Unit-tested / component ingest is still a later increment.)
 - **`audit-test` rides in three grades.** *Parsed* (`--audit-test-json`): `/audit-test --emit-json` writes its
-  batch tally as `gate-audit-test/v0.4` structured data — the per-class **counts**, not prose. the Gate derives
+  batch tally as `gate-audit-test/v0.5` (or v0.4) structured data — the per-class **counts**, not prose. the Gate derives
   the category (`result`+`label`) from those counts mechanically (same as it restates Playwright's `stats`) and
   the gate reads only the derived category, never the counts (honesty guard #1). *Opaque* (`--audit-test`): the
   Markdown is carried verbatim and **not** prose-scraped, so it can only floor at `canary`. *Rejected*: a `.json`
@@ -401,6 +401,12 @@ maintains (ADR-0045) …
   so it can never emit bytes Gate would reject nor refuse a value Gate would have accepted. `gate.mjs` gains no
   gate logic from this change: only three `export` keywords. The TEA-side fixture is built from TEA's **source**,
   not captured from an observed `trace` run — Confirmed at source, Unexamined at runtime (ADR-0050 Consequences).
+- **Changed vs pulled-in** ([#322](https://github.com/TzolkinB/skills/issues/322),
+  [ADR-0063](../../docs/adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)). A v0.5 emission
+  counts pulled-in tests (in scope only because changed test support reaches them) apart from changed ones. The
+  examined-floor then measures changed tests only. `canary` if there are no changed tests, or if
+  `unprobedSupport` is above 0. A hollow pulled-in test still counts. The split is producer-reported: Gate checks
+  that it adds up, not that it matches the diff.
 - **Coverage-aware ship gate — the examined-floor** ([#127](https://github.com/TzolkinB/skills/issues/127),
   [ADR-0035](../../docs/adr/0035-gate-examined-floor.md)). A confirmed-clean verdict alone used to be enough to
   ship, even if `deepAudited` was a small minority of `audited` (the shipped fixture used to be `4 of 12` — 33%).

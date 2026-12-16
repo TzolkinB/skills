@@ -201,6 +201,10 @@ export function auditTestEntry(markdown) {
 // guard structural: a run that deep-audited nothing derives `unexamined` → the gate
 // floors it at canary, so a parsed-but-vacuous audit still cannot reach `ship`.
 const AUDIT_EMISSION_SCHEMA = 'gate-audit-test/v0.4'; // exact match — the published schema pins `schema` to this const; v0.3 = ADDITIVE optional `runs[]` trace (#140/#142, ADR-0037 §3); v0.4 = ADDITIVE optional `commitSha`/`dirty` (#177, ADR-0043) — the git commit the audit ran against, captured by the model at audit time via `git rev-parse HEAD`/`git status --porcelain`
+// v0.5 = ADDITIVE changed/pulled-in split (#322, ADR-0063). v0.4 stays accepted, without the split.
+const AUDIT_SPLIT_SCHEMA = 'gate-audit-test/v0.5';
+// Kept out of AUDIT_COUNTS on purpose: a missing count must stay missing, never default to 0.
+const AUDIT_SPLIT_COUNTS = ['pulledIn', 'pulledInDeepAudited', 'unprobedSupport'];
 const AUDIT_COUNTS = ['audited', 'deepAudited', 'confirmedSolid', 'confirmedHollow', 'likelyHollow', 'baselineLock', 'unexamined'];
 
 // Any confirmed-hollow test is a confirmed credibility FAILURE; a likely-hollow or a
@@ -234,7 +238,8 @@ export function parseAuditEmission(raw) {
   if (!obj || typeof obj !== 'object') return null;
   // Exact schema version, not a prefix (#111): `startsWith('gate-audit-test/')` let a bogus
   // `gate-audit-test/v999` through; the published schema pins `schema` to a const.
-  if (obj.schema !== AUDIT_EMISSION_SCHEMA) return null;
+  const split = obj.schema === AUDIT_SPLIT_SCHEMA;
+  if (!split && obj.schema !== AUDIT_EMISSION_SCHEMA) return null;
   const tally = {};
   for (const k of AUDIT_COUNTS) {
     const v = Number(obj[k] ?? 0);
@@ -253,6 +258,21 @@ export function parseAuditEmission(raw) {
   const outcomes = tally.confirmedSolid + tally.confirmedHollow + tally.likelyHollow + tally.baselineLock;
   if (tally.deepAudited + tally.unexamined !== tally.audited) return null;
   if (outcomes !== tally.deepAudited) return null;
+
+  // Changed vs pulled-in (#322): v0.5 carries all three counts, v0.4 carries none.
+  for (const k of AUDIT_SPLIT_COUNTS) {
+    if (!split) {
+      if (obj[k] !== undefined) return null;
+      continue;
+    }
+    if (!Number.isInteger(obj[k]) || obj[k] < 0) return null;
+    tally[k] = obj[k];
+  }
+  if (split) {
+    if (tally.pulledIn > tally.audited) return null;
+    if (tally.pulledInDeepAudited > Math.min(tally.pulledIn, tally.deepAudited)) return null;
+    if (tally.deepAudited - tally.pulledInDeepAudited > tally.audited - tally.pulledIn) return null;
+  }
 
   // `scope` (#171, ADR-0038) — an OPTIONAL free-text passthrough, e.g. "certify(floor=50%) ·
   // --changed (12 of ~180 suite test files)". Informational only, per the published schema — it
@@ -325,6 +345,7 @@ export function auditTestParsedEntry(tally, { markdown } = {}) {
   // Run-trace count (#142, B2, ADR-0037 §3) — lives HERE, on the audit-test evidence entry's own
   // metrics, exactly where the counts it cross-checks against already live. Only added when a
   // trace rode along; the gate predicate never sees it (honesty guard #3 stays untouched).
+  for (const k of AUDIT_SPLIT_COUNTS) if (tally[k] !== undefined) metrics.push({ name: k, value: tally[k] });
   if (tally.runs) metrics.push({ name: 'runsVerified', value: tally.runs.length });
   const byproducts = markdown ? [{ name: 'audit-test-report', mediaType: 'text/markdown', text: markdown }] : [];
   // `scope` rides as a string on the verdict, alongside (never inside) `metrics` — metrics stays
@@ -707,15 +728,25 @@ function auditMetricsOf(auditEntry) {
   return Object.fromEntries((auditEntry?.predicate?.verdict?.metrics ?? []).map((x) => [x.name, x.value]));
 }
 
+// The population the examined-floor measures. With a v0.5 split (#322) that is the changed tests
+// only; without one it is everything triaged.
+function floorCounts(m) {
+  if (m.pulledIn === undefined) return { split: false, examined: m.deepAudited, population: m.audited };
+  return { split: true, examined: m.deepAudited - m.pulledInDeepAudited, population: m.audited - m.pulledIn };
+}
+
 // Human-readable scope of an audit-test verdict, drawn from the evidence entry's own metrics
 // (#112): `ship` proves only the DEEP-AUDITED subset, so the rationale/report must say how much
 // of the suite that was and how much rode along `unexamined` (not evidence of health). Returns a
 // plain string — the digits live in prose, never as a numeric field in the gate predicate.
 function auditScope(auditEntry) {
   const m = auditMetricsOf(auditEntry);
+  const { split, examined, population } = floorCounts(m);
   const base = m.deepAudited === undefined || m.audited === undefined
     ? 'the deep-audited subset'
-    : `the deep-audited subset (${m.deepAudited} of ${m.audited} triaged tests mutation-audited; ${m.unexamined ?? 0} unexamined — not evidence of health)`;
+    : split
+      ? `the deep-audited subset, covering changed tests only (${examined} of ${population} changed tests mutation-audited; ${m.pulledInDeepAudited} of ${m.pulledIn} pulled-in tests mutation-audited, outside the floor; ${m.unexamined ?? 0} unexamined — not evidence of health)`
+      : `the deep-audited subset (${m.deepAudited} of ${m.audited} triaged tests mutation-audited; ${m.unexamined ?? 0} unexamined — not evidence of health)`;
   // Reported `scope` (#171, ADR-0038) is the producer's own free-text label (e.g. a certified
   // run naming how much of the whole suite `--changed` covered) — appended, never substituted,
   // so the mechanically-derived fraction above always prints regardless of what a producer says.
@@ -912,14 +943,16 @@ export function gate(bundle, { examinedFloor, executedFloor, maxAgeMinutes } = {
     const label = audit.predicate.verdict.label;
     const confirmedClean = auditResult === 'PASSED' && label === 'confirmed';
     const m = auditMetricsOf(audit);
-    const examinedPct = m.audited > 0 ? Math.round((m.deepAudited / m.audited) * 100) : 0;
+    const { split, examined, population } = floorCounts(m);
+    const examinedPct = population > 0 ? Math.round((examined / population) * 100) : 0;
     // Integer-domain comparison (deepAudited*100 vs floor*audited) — avoids float rounding
     // ever letting a borderline fraction slip past the floor it was just short of.
-    const floorMet = confirmedClean && m.audited > 0 && m.deepAudited * 100 >= floor * m.audited;
+    const floorMet = confirmedClean && population > 0 && examined * 100 >= floor * population;
+    const unprobed = m.unprobedSupport ?? 0;
     // Report-to-commit provenance (#177, ADR-0043) — only relevant when this verdict would otherwise
     // clear every other bar (confirmed-clean AND the examined-floor); it never independently opens or
     // closes a path the floor/label checks above didn't already open.
-    const wouldShip = confirmedClean && floorMet;
+    const wouldShip = confirmedClean && floorMet && unprobed === 0;
     const mismatch = recordedCommitMismatch(audit, gatedCommit);
     const proposed = wouldShip && mismatch !== true ? 'ship' : 'canary';
     inputs.push({ stage: 'audit-test', result: auditResult, label, proposed });
@@ -928,8 +961,12 @@ export function gate(bundle, { examinedFloor, executedFloor, maxAgeMinutes } = {
         ? `audit-test PASSED + confirmed → ship-eligible — no hollow tests among ${auditScope(audit)} (${examinedPct}% examined, clears the ${floor}% examined-floor)`
         : wouldShip && mismatch === true
           ? `audit-test PASSED + confirmed and clears the ${floor}% examined-floor, but its recorded producer commit \`${audit.predicate.producer.commitSha}\` does not match the gated commit \`${gatedCommit}\` → canary (this report is evidence about a DIFFERENT commit — producer-recorded SHA provenance, #177)`
-          : confirmedClean
-            ? `audit-test PASSED + confirmed but only ${examinedPct}% examined (${m.deepAudited} of ${m.audited} triaged tests) → canary (a diagnostic run — no problems found among the suspects it examined, which is not a certification of the whole suite; below the ${floor}% examined-floor — coverage-aware ship gate, #127)`
+          : confirmedClean && unprobed > 0
+            ? `audit-test PASSED + confirmed but ${unprobed} changed support file(s) had no pulled-in test mutated → canary (an edit there can weaken every test that uses it, #322) — ${auditScope(audit)}`
+            : confirmedClean && split && population === 0
+              ? `audit-test PASSED + confirmed but the change has no changed tests to examine → canary (#322) — ${auditScope(audit)}`
+              : confirmedClean
+                ? `audit-test PASSED + confirmed but only ${examinedPct}% examined (${examined} of ${population} ${split ? 'changed' : 'triaged'} tests) → canary (a diagnostic run — no problems found among the suspects it examined, which is not a certification of the whole suite; below the ${floor}% examined-floor — coverage-aware ship gate, #127)`
             : auditResult === 'FAILED'
               ? 'audit-test FAILED (confirmed false-confidence) → canary (a hollow test — fix it; not a red build)'
               : auditResult === 'WARNED'
@@ -1162,6 +1199,8 @@ export function renderReport(bundle, gateEntry) {
   // `ship`, so this combination is otherwise unreachable and needs no dedicated field to detect,
   // same treatment `belowExaminedFloor` above already gets. Independent of the audit-test
   // credibility caveats above, so it prints alongside them rather than instead of them.
+  const auditMetrics = auditMetricsOf(bundle.entries.find((e) => e.predicate?.stage === 'audit-test'));
+  const splitCounts = floorCounts(auditMetrics);
   const incompleteStages = gateEntry.predicate.inputs
     .filter((i) => EXECUTION_STAGES.has(i.stage) && i.result === 'PASSED' && i.proposed === 'canary')
     .map((i) => i.stage);
@@ -1177,6 +1216,12 @@ export function renderReport(bundle, gateEntry) {
     const suites = execStages.join(' + ') || 'the E2E suite';
     const auditEv = bundle.entries.find((e) => e.predicate?.stage === 'audit-test');
     L.push(`> \`ship\` earned: ${suites} passed and \`audit-test\` found no hollow tests among ${auditScope(auditEv)}.`);
+  } else if (belowExaminedFloor && (auditMetrics.unprobedSupport > 0 || (splitCounts.split && splitCounts.population === 0))) {
+    // Lowering the floor cannot fix either of these, so don't suggest it.
+    const need = auditMetrics.unprobedSupport > 0
+      ? `${auditMetrics.unprobedSupport} changed support file(s) had no pulled-in test mutated; mutate at least one test that imports each`
+      : 'the change has no changed tests, so there is nothing for the examined-floor to measure';
+    L.push(`> \`ship\` is out of reach for this run: ${need} (#322).`);
   } else if (belowExaminedFloor) {
     const auditEv = bundle.entries.find((e) => e.predicate?.stage === 'audit-test');
     L.push(`> \`ship\` needs a *certification*-scope \`audit-test\` verdict — this run was **diagnostic**: no problems found among the suspects it examined (${auditScope(auditEv)}), which is not evidence about the rest of the suite. Run audit-test's certification mode (\`--certify\`) for a representative-breadth verdict, or re-gate with a consciously lower (but never below ${EXAMINED_FLOOR_MIN}%) \`--examined-floor\` to accept this narrower certified scope.`);
@@ -2128,6 +2173,52 @@ function runSelfTest() {
   check('resolveMaxAgeMinutes: a valid override passes through', resolveMaxAgeMinutes('60') === 60);
   const staleRationale = gate(staleBundleAt('2026-07-21T12:00:00.000Z'), { maxAgeMinutes: 60 }).gateEntry.predicate.rationale;
   check('stale rationale names the staleness and the #3 issue', staleRationale.some((r) => /stale/i.test(r) && /--max-age/.test(r)));
+
+  // ---- changed vs pulled-in (#322, ADR-0063): the examined-floor applies to changed tests only.
+  // Each row is [audited, deepAudited, pulledIn, pulledInDeepAudited, unprobedSupport].
+  const splitRaw = ([audited, deepAudited, pulledIn, pulledInDeepAudited, unprobedSupport]) => ({
+    schema: 'gate-audit-test/v0.5',
+    audited, deepAudited, confirmedSolid: deepAudited, confirmedHollow: 0, likelyHollow: 0, baselineLock: 0,
+    unexamined: audited - deepAudited,
+    pulledIn, pulledInDeepAudited, unprobedSupport,
+  });
+  const splitRun = (raw) => {
+    const tally = parseAuditEmission(JSON.stringify(raw));
+    if (!tally) return { decision: 'rejected', report: '' };
+    const bundle = assembleBundle({ commit: 'x', entries: [mkPw('PASSED'), auditTestParsedEntry(tally)] });
+    const { decision, gateEntry } = gate(bundle);
+    bundle.entries.push(gateEntry);
+    return { decision, report: renderReport(bundle, gateEntry) };
+  };
+
+  check('#322: only helpers changed (0 changed tests) → canary, even with every pulled-in test killed',
+    splitRun(splitRaw([439, 439, 439, 439, 0])).decision === 'canary');
+  const manyPulledIn = splitRun(splitRaw([485, 28, 439, 2, 0])); // 26 of 46 changed = 57%
+  check('#322: 26 of 46 changed examined with 439 pulled in → ship', manyPulledIn.decision === 'ship');
+  check('#322: too few changed examined → canary, though the combined share is 60%',
+    splitRun(splitRaw([100, 60, 90, 57, 0])).decision === 'canary');
+  check('#322: changed tests exactly at the floor → ship', splitRun(splitRaw([30, 6, 20, 1, 0])).decision === 'ship');
+  check('#322: changed tests one below the floor → canary', splitRun(splitRaw([30, 5, 20, 1, 0])).decision === 'canary');
+  check('#322: report shows both counts and says ship covers changed tests only',
+    /26 of 46 changed tests/.test(manyPulledIn.report) && /2 of 439 pulled-in tests/.test(manyPulledIn.report) && /changed tests only/.test(manyPulledIn.report));
+
+  const unprobed = splitRun(splitRaw([485, 28, 439, 2, 1]));
+  check('#322: a modified helper with no pulled-in test mutated → canary', unprobed.decision === 'canary');
+  check('#322: that report names the unprobed helper and does not advise lowering the floor',
+    /no pulled-in test mutated/.test(unprobed.report) && !/lower .*--examined-floor/.test(unprobed.report));
+
+  const rejects = (name, raw) => check(`#322: ${name} → rejected`, parseAuditEmission(JSON.stringify(raw)) === null);
+  rejects('more pulled in than audited', splitRaw([10, 5, 11, 5, 0]));
+  rejects('more pulled-in examined than pulled in', splitRaw([10, 5, 2, 3, 0]));
+  rejects('more pulled-in examined than examined at all', splitRaw([10, 2, 5, 3, 0]));
+  rejects('more changed examined than changed tests', splitRaw([10, 6, 8, 1, 0]));
+  rejects('negative unprobedSupport', splitRaw([10, 5, 2, 1, -1]));
+  for (const k of ['pulledIn', 'pulledInDeepAudited', 'unprobedSupport']) {
+    const raw = splitRaw([10, 5, 2, 1, 0]);
+    delete raw[k];
+    rejects(`v0.5 without ${k}`, raw);
+    rejects(`v0.4 carrying ${k}`, { schema: 'gate-audit-test/v0.4', ...T.confirmedClean, [k]: 0 });
+  }
 
   // ---- report-to-commit provenance (#177, ADR-0043 — the mature closure ADR-0042 §3 deferred, over
   // a rejected git-timestamp cross-check). Pure gate() truth table: inject a recorded SHA directly

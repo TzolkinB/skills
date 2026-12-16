@@ -5,6 +5,9 @@
 [ADR-0038](0038-gate-trust-boundary-and-examined-floor-population.md) (both said `--changed` = changed files).
 Their floor, default, clamp and denominator rule are unchanged.
 
+**Amended (2026-12-16):** [ADR-0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md) keeps tests pulled in by changed
+support out of the floor.
+
 ## Context
 
 The first real `/audit-test --changed --emit-json` + `/gate` run, on Mosaic PR #129 (2026-10-27), audited 75 tests

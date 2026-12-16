@@ -1,5 +1,7 @@
 # Gate requires a minimum examined-fraction to reach `ship` — the coverage-aware ship gate
 
+**Amended:** [ADR-0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md) applies the floor to changed tests only when the emission splits them out.
+
 **Status: Accepted (2026-07-22).** Closes [#127](https://github.com/TzolkinB/skills/issues/127), Tier 1 item 2
 of `docs/roadmap.md`. Same shape as [ADR-0029](0029-witness-parsed-audit-test-graduation.md)'s B→A change: a
 real design decision on when the existing gate function returns `ship`, not new capability.
