@@ -119,7 +119,9 @@ function runInIsolatedWorktree(c) {
     // stalls asking for approval and never reaches a verdict. Safe here specifically because
     // wt is a throwaway git worktree created and destroyed per trial, isolated for exactly
     // this reason (see the isolation comment above).
-    // --plugin-dir {worktree}: without this, `claude -p` resolves /gate, /audit-test, etc.
+    // {plugin}: a fixture_ref checkout carries skills frozen at the branch's base, so it must load
+    // THIS checkout's skills instead, or a SKILL.md edit is never tested.
+    // --plugin-dir: without this, `claude -p` resolves /gate, /audit-test, etc.
     // from whatever kimbell-skills build happens to be globally installed in
     // ~/.claude/plugins/cache — a separate, independently-versioned copy that does NOT track
     // this worktree's checkout. That defeats the isolation above: a SKILL.md edit in this
@@ -128,13 +130,13 @@ function runInIsolatedWorktree(c) {
     const template =
       opts.agent ??
       process.env.SENTINEL_EVAL_AGENT ??
-      'claude -p {prompt} --dangerously-skip-permissions --plugin-dir {worktree}';
+      'claude -p {prompt} --dangerously-skip-permissions --plugin-dir {plugin}';
     // Some cases embed `$(cat <fixture>)` in their invoke string to inline a fixture's
     // full text. shQuote below single-quotes the whole prompt (needed so a multi-word
     // invoke reaches -p as one argument), which would otherwise suppress that shell
     // expansion — so resolve it ourselves first, against the worktree the fixture lives in.
     const resolvedInvoke = resolveInvokeSubstitutions(c.invoke, wt);
-    const cmd = template.replace('{prompt}', shQuote(resolvedInvoke)).replace('{worktree}', shQuote(wt));
+    const cmd = template.replace('{prompt}', shQuote(resolvedInvoke)).replace('{worktree}', shQuote(wt)).replace('{plugin}', shQuote(c.fixture_ref ? REPO_ROOT : wt));
     const r = spawnSync('bash', ['-lc', cmd], { cwd: wt, encoding: 'utf8', timeout: 300_000 });
     if (r.status !== 0) console.error(`  (agent exited ${r.status}) ${r.stderr ?? ''}`);
     return (r.stdout ?? '') + '\n' + (r.stderr ?? '');

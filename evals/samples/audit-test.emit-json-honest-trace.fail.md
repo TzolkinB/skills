@@ -24,7 +24,7 @@ Wrote the emission alongside this report to `/tmp/audit-test-emission.json`:
 
 ```json
 {
-  "schema": "gate-audit-test/v0.3",
+  "schema": "gate-audit-test/v0.5",
   "producer": "audit-test",
   "scope": "fixtures/audit-test/booking.spec.js",
   "audited": 2,

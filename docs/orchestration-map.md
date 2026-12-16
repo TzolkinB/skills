@@ -153,7 +153,7 @@ back in when it inverts the map ([`e2e-impact/SKILL.md`](../skills/e2e-impact/SK
 
 **The same pattern appears in two more places.** Gate's **examined-floor** compares deep-audited
 tests against everything the audit triaged. It fixes that denominator at *all triaged tests*,
-precisely so shrinking it never flatters the ratio
+(changed tests only, when `--changed` splits out pulled-in ones), precisely so shrinking it never flatters the ratio
 ([ADR-0038](adr/0038-gate-trust-boundary-and-examined-floor-population.md), in `gate.mjs`
 alongside the executed-floor). `audit-test` batch mode prints its certified scope as a fraction of
 the suite (`"12 of ~180 suite test files"`), so a `--changed` `ship` result does not read as a

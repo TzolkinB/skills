@@ -71,6 +71,8 @@ reached one "tighten the self-report" PR at a time.
 
 > **Amended 2026-11-25 by [ADR-0055](0055-audit-test-changed-counts-tests-with-changed-lines.md):** `--changed` now audits the tests whose lines changed (whole-file fallback), not every test in a changed file. The floor and denominator rules below are unchanged.
 
+> **Amended 2026-12-16 by [ADR-0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md):** with a changed/pulled-in split, the floor and the `--certify` sample cover changed tests only.
+
 ### Decision 1 — the examined-floor's population *(decided: Option B — reframe + build the certification mode)*
 
 The denominator must **not** change to the flagged/suspect population. If `deepAudited` were measured against

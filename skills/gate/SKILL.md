@@ -65,9 +65,9 @@ reads `PASSED` and is capped at `canary` by the **executed-floor**, not treated 
 ([#157](https://github.com/TzolkinB/skills/issues/157); see Step 3).
 
 - **audit-test verdict** (optional) — two grades of credibility evidence, best first:
-  - **Parsed emission** (`--audit-test-json`): a `gate-audit-test/v0.4` tally written by `/audit-test --emit-json=<path>`.
+  - **Parsed emission** (`--audit-test-json`): a `gate-audit-test/v0.5` (or v0.4) tally written by `/audit-test --emit-json=<path>`.
     This is the **graduated** input — a *parsed* confirmed-clean verdict that also clears the **examined-floor**
-    (`deepAudited`/`audited` ≥ 50% by default) is the only thing that can lift the ceiling to `ship`
+    (`deepAudited`/`audited` ≥ 50% by default; with a v0.5 split, changed tests only, and no unprobed support file) is the only thing that can lift the ceiling to `ship`
     ([#127](https://github.com/TzolkinB/skills/issues/127), [ADR-0035](../../docs/adr/0035-gate-examined-floor.md)).
   - **Opaque report** (`--audit-test`): a Markdown report from a prior `/audit-test` run. Carried verbatim but not
     machine-read → caps the decision at `canary` (`human-must-read`).
@@ -199,7 +199,8 @@ assumed from context. Then interpret it honestly:
     ([#127](https://github.com/TzolkinB/skills/issues/127),
     [ADR-0038](../../docs/adr/0038-gate-trust-boundary-and-examined-floor-population.md)). Run audit-test's
     certification mode (`--certify`) for a representative-breadth verdict, or re-gate with a consciously lower
-    `--examined-floor` (never below 25%) to accept this narrower certified scope.
+    `--examined-floor` (never below 25%) to accept this narrower certified scope. Neither helps when a v0.5 run has
+    no changed tests or an unprobed support file.
   - **execution incomplete (below the executed-floor)**: an execution suite reported `PASSED` (or `WARNED`),
     but the tests it actually ran are a small fraction of what the framework discovered — skipped/pending
     dominate (e.g. `expected:1, skipped:999`). The rationale always states the executed-vs-discovered split for
@@ -213,7 +214,7 @@ assumed from context. Then interpret it honestly:
   [#157](https://github.com/TzolkinB/skills/issues/157) — the discovered count is self-reported, so a
   discovery/filter/config change that quietly narrows the suite before the report is written isn't caught),
   **and** a *parsed* `audit-test` verdict is `PASSED` + `confirmed` **and** the deep-audited fraction clears the
-  examined-floor (`deepAudited`/`audited` ≥ 50% by default): the deep audits ran, killed their mutations, found
+  examined-floor (`deepAudited`/`audited` ≥ 50% by default, changed tests only under a v0.5 split): the deep audits ran, killed their mutations, found
   no hollow tests **among the deep-audited subset**, and that subset was big enough to call the result honest.
   This proves that subset, not the whole suite — `unexamined` tests are *not* evidence of health, and the
   report states the examined/unexamined split so the scope is never oversold. This is the one path to `ship`,
@@ -333,7 +334,7 @@ maintains (ADR-0045) …
   the flaky (WARNED) signal by scanning per-test `attempts[]` for a failed-then-passed retry — the metric is
   labelled `flakyDerived` in the bundle to say so. (Unit-tested / component ingest is still a later increment.)
 - **`audit-test` rides in three grades.** *Parsed* (`--audit-test-json`): `/audit-test --emit-json` writes its
-  batch tally as `gate-audit-test/v0.4` structured data — the per-class **counts**, not prose. the Gate derives
+  batch tally as `gate-audit-test/v0.5` (or v0.4) structured data — the per-class **counts**, not prose. the Gate derives
   the category (`result`+`label`) from those counts mechanically (same as it restates Playwright's `stats`) and
   the gate reads only the derived category, never the counts (honesty guard #1). *Opaque* (`--audit-test`): the
   Markdown is carried verbatim and **not** prose-scraped, so it can only floor at `canary`. *Rejected*: a `.json`
@@ -408,6 +409,8 @@ maintains (ADR-0045) …
   `--examined-floor` but never below a **25%** minimum, clamped (with a warning) rather than silently honored.
   Like everything else in the gate, the floor's numbers live only in rationale *prose*, never as a field on the
   gate predicate (honesty guard #3 still holds).
+  A v0.5 emission splits out pulled-in tests ([ADR-0063](../../docs/adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)):
+  the floor then measures changed tests only, and no changed tests or `unprobedSupport` above 0 is `canary`.
 - **Execution-completeness gate — the executed-floor** ([#157](https://github.com/TzolkinB/skills/issues/157)).
   The same coverage-aware shape, applied to the **execution** axis instead of the credibility axis: `PASSED`
   used to be enough to propose `ship-baseline` regardless of how much of the discovered suite actually ran —

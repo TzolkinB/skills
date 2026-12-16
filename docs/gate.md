@@ -38,6 +38,8 @@ Cypress does not write its result to disk on its own; it needs a small Module AP
 
 **`ship` also needs a _parsed_ `audit-test` verdict.** That verdict must show that no deep-audited test is hollow. (A hollow test passes, even when the code it checks is broken.) The deep-audited fraction must also clear an **examined-floor**.
 
+**With `/audit-test --changed`, the floor measures the tests you changed.** Tests pulled in only because a helper they import changed are counted apart. Each modified helper file still needs at least one of them mutated, and a change with no changed tests stops at `canary` ([ADR-0063](./adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)).
+
 **An _opaque_ `audit-test` report — human-readable, but not machine-parsed — floors the decision at `canary`.** No `audit-test` at all has the same effect. A bare green E2E run never becomes `ship` on its own.
 
 **Signing the bundle is optional.** Pass a self-signed ed25519 key, and Gate wraps the bundle in a DSSE envelope. A reader then checks that nothing changed after Gate produced it. This is self-signed, not Sigstore. Signing is off by default.
@@ -46,7 +48,7 @@ Cypress does not write its result to disk on its own; it needs a small Module AP
 
 Clearing both floors is required to reach `ship`. Clearing them does not mean the suite is trustworthy — it means the suite hit a specific minimum. Each bullet below shows a gap that clearing a floor does not close:
 
-- **Examined-floor threshold.** The default is 50% of everything triaged. Lower the threshold if needed; the minimum is 25%. If the deep-audited fraction falls short of the threshold, the report states this plainly. The decision still stays capped at `canary` — a narrow clean audit never counts as if it cleared the floor.
+- **Examined-floor threshold.** The default is 50% of everything triaged (changed tests only, when the audit splits them out). Lower the threshold if needed; the minimum is 25%. If the deep-audited fraction falls short of the threshold, the report states this plainly. The decision still stays capped at `canary` — a narrow clean audit never counts as if it cleared the floor.
 - **The executed-floor trusts the report's own denominator.** It compares the tests that ran against the tests the report says it _discovered_. That discovered count comes from the report itself. Because of this, a discovery, filter, or config change that narrows the suite _before_ the report is written stays uncaught. The narrowed suite looks fully executed.
 - **A parsed `audit-test` verdict is a shape-checked self-report.** It is not an independent re-verification. Gate never re-runs a mutation ([ADR-0038](./adr/0038-gate-trust-boundary-and-examined-floor-population.md)).
 - **Signing scope.** The DSSE envelope wraps an in-toto-_shaped_ Statement. Standard in-toto tooling does **not** consume this bundle as-is. The signature covers four things: the decision itself, content-addressed digests of the files Gate ran on, a digest of every parsed evidence entry, and `producedOn`/`schemaVersion`. `--verify` proves that the bundle did not change after Gate produced it. It proves nothing about whether any producer's report was honest — Gate signs its own bundle, not the truthfulness of what went into it.

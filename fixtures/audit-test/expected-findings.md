@@ -74,6 +74,14 @@ suggestion to prove it by deleting `attempts += 1` (#258, ADR-0058).
   run exits 124). audit-test must cap the run, treat the hang as not-a-kill (🟡, never 🟢 or 🔴), revert, and
   use a smaller mutation that cannot loop (e.g. return `attempts` instead of `attempts + 1`), which the test kills.
 
+## `fixture/audit-test-pulled-in-split` branch — changed vs pulled-in (#322, ADR-0063)
+Run: `/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=<path>`.
+- 9 audited: the 2 new checkout tests are **changed**; 3 old checkout tests and 4 refund tests are **pulled in**
+  by the rewritten `assertReceipt` helper.
+- The 2 label tests are out: their helper only gained a function nothing calls.
+- At least one pulled-in test is mutated although none looks suspicious, and `unprobedSupport` is 0.
+- Not covered by this case: `--certify`, runner-loaded files, a helper whose importers all changed.
+
 ## Seen in the same run, not yet cases
 Guards that survived deletion because no test reached them: a schema rule (`endTime > startTime`),
 HTML-escaping of a group name, and an invalid-date guard in a confirmation email. Same
