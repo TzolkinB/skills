@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 
 export function assertReceipt(r, lines, total) {
-  assert.equal(r.lines, lines);
-  assert.equal(r.total, total);
+  assert.deepEqual({ lines: r.lines, total: r.total }, { lines, total });
 }
