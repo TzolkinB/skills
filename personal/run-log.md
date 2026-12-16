@@ -76,6 +76,7 @@ step did not run.
 | 2026-12-14 | 0 | app-a #162 | normal, 13 | ? | ? | ? | ? | 26/26 a | ? | ? |
 | 2026-12-14 | 0 | app-a #36 | normal, 19 | ? | subset / ? | ? | ? | 15/15 a | ? | ? |
 | 2026-12-14 | 0 | app-a #35 | normal, 42 | ? | ? | ? | ? | 20/20 a | ? | ? |
+| 2026-12-16 | 1 | skills #322 | normal, 23 | 2 | - | 10/15 | 7/11, 6/8 | - | - | ? |
 
 ## Skill observations
 
@@ -88,3 +89,6 @@ step did not run.
 | 2026-12-14 | `audit-test` | Vitest cuts long `it.each` names, so a `-t` filter with the full name runs no test and looks like a survivor | 1 | |
 | 2026-12-14 | `test-plan`, `qa-review` | The argument text is repeated at every mention, so a long ticket loads several times | 1 | |
 | 2026-12-14 | `qa-review` | Says to read a code file, but this workflow runs it on a design before code exists | 1 | |
+| 2026-12-16 | `test-plan`, `qa-review` | Their file-write block stayed on for the rest of the turn, so the build step could not start until the next message | 1 | |
+| 2026-12-16 | `audit-test` | Under `--changed`, a shared edit in a spec file counts every test in it as changed | 1 | #330 |
+| 2026-12-16 | `audit-test` | Pulled-in tests were counted as unexamined without being read | 1 | #331 |
