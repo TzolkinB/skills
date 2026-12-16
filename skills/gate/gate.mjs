@@ -271,6 +271,8 @@ export function parseAuditEmission(raw) {
     if (tally.pulledIn > tally.audited) return null;
     if (tally.pulledInDeepAudited > Math.min(tally.pulledIn, tally.deepAudited)) return null;
     if (tally.deepAudited - tally.pulledInDeepAudited > tally.audited - tally.pulledIn) return null;
+    // Pulled-in tests came from some support file: with none of them mutated, that file is unprobed.
+    if (tally.pulledIn > 0 && tally.pulledInDeepAudited === 0 && tally.unprobedSupport === 0) return null;
   }
 
   // `scope` (#171, ADR-0038) — an OPTIONAL free-text passthrough, e.g. "certify(floor=50%) ·
@@ -2216,6 +2218,9 @@ function runSelfTest() {
   rejects('more pulled-in examined than pulled in', splitRaw([10, 5, 2, 3, 0]));
   rejects('more pulled-in examined than examined at all', splitRaw([10, 2, 5, 3, 0]));
   rejects('more changed examined than changed tests', splitRaw([10, 6, 8, 1, 0]));
+  rejects('pulled-in tests with none mutated and nothing reported unprobed', splitRaw([485, 26, 439, 0, 0]));
+  check('#322: pulled-in tests with none mutated are accepted when reported unprobed → canary',
+    splitRun(splitRaw([485, 26, 439, 0, 1])).decision === 'canary');
   rejects('negative unprobedSupport', splitRaw([10, 5, 2, 1, -1]));
   for (const k of ['pulledIn', 'pulledInDeepAudited', 'unprobedSupport']) {
     const raw = splitRaw([10, 5, 2, 1, 0]);

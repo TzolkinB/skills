@@ -23,11 +23,15 @@ cannot mutate hundreds of tests per PR, so nearly every PR got `canary`.
    scope through its own file is **changed**, even if it also imports a changed helper.
 2. The floor is changed tests examined over changed tests. Floor, default and clamp are unchanged.
 3. No changed tests means `canary`.
-4. Each modified support file that pulled tests in needs at least one of them mutated, else `canary`. A change to
-   runner-loaded config pulls in the whole suite and follows the same rule.
-5. A support file whose diff only adds declarations brings nothing in.
+4. Each support file that counts needs at least one of its pulled-in tests mutated, or one of its changed
+   importers when all of them were edited, else `canary`. Gate rejects pulled-in tests with none mutated and
+   nothing reported unprobed.
+5. An addition brings nothing in only if it cannot change what an existing test does. Hooks, registrations,
+   overrides, config options and import-time code count. Runner-loaded files are never exempt, newly added ones
+   included (this amends ADR-0055 decision 4), and they pull in the whole suite.
 6. v0.4 is still accepted and behaves as before. v0.4 carrying a new count is rejected, and so is v0.5 missing one.
-7. A `ship` line says it covers changed tests only and shows both counts.
+7. `--certify` samples and tops up on changed tests only.
+8. A `ship` line says it covers changed tests only and shows both counts.
 
 ## Consequences
 

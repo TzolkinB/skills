@@ -6,7 +6,8 @@
 Their floor, default, clamp and denominator rule are unchanged.
 
 **Amended (2026-12-16):** [ADR-0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md) keeps tests pulled in by changed
-support out of the floor.
+support out of the floor, and narrows decision 4: a newly added runner-loaded file pulls in the whole suite, and an
+addition that can change an existing test counts.
 
 ## Context
 
