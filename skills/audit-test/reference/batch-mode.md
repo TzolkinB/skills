@@ -3,11 +3,21 @@
 Loaded from Step 1 when the target is a directory, glob, `--changed`, or nothing. The same audit fanned out over a set of test files, with the triage funnel doing the cost control. It's how `/qa-pass` consumes this skill.
 
 1. **Resolve the file set** (Step 1). If discovery matches no test files, report **INCONCLUSIVE — no recognized test files** and stop. A caller like `/qa-pass` must treat INCONCLUSIVE as "the audit did not run," never as a clean result.
-2. **Triage every test** (Step 3), then **deep-audit only the flagged ones** (Step 4) — never more than one live mutation across the whole batch, reverting between each.
-3. **Cost guard.** The funnel normally keeps deep audits to a handful. If more than ~15 tests flag, or even triage is heavy, report the counts and ask the user to narrow scope rather than grinding the whole suite — deep-audit the highest-smell tests first and say plainly which ones you did **not** reach.
+2. **Triage every test** (Step 3), then **deep-audit** (Step 4) the flagged ones, plus a sample under certification (see Diagnostic vs certification mode) — only after **Before any mutation**, below — never more than one live mutation across the whole batch, reverting between each.
+3. **Cost guard.** In a diagnostic run the funnel normally keeps deep audits to a handful. If more than ~15 tests flag, or even triage is heavy, report the counts and ask the user to narrow scope rather than grinding the whole suite — deep-audit the highest-smell tests first and say plainly which ones you did **not** reach.
 4. **Report the tally plus flagged-only** (see Output Format). Each flagged entry names the test **and its file path**, so a caller — e.g. `/qa-pass` mapping findings to sacred paths — can locate every finding without re-triaging.
 
 Batch mode judges tests exactly as single-test mode does; it does **not** know or care about sacred paths or branch verdicts — that's the caller's synthesis.
+
+## Before any mutation: run the selected tests unmutated
+
+Every batch run, in either mode. A test that is already failing would look exactly like a caught mutation.
+
+1. Triage and choose first: the flagged suspects, the rule 8 probes, and under certification the sample.
+2. Run **all of them unmutated** and time it, in as few commands as the runner allows.
+3. **Only a test that passed may be mutated.** One that fails or does not run is not mutated. If triage flagged it, it is 🟡 (reasoned only); otherwise it is **Unexamined**. Name it in the report as `not passing before mutation`, with the reason. For a probe, take another passing pulled-in test of that support file; with none, count the file in `unprobedSupport`. Under certification, top up past it (step 5 below).
+4. **If none pass** (no server, no browser, a broken setup), mutate nothing, say why, and apply rule 3 to each.
+5. A test added later by the top-up gets the same unmutated run before its mutation.
 
 ## `--changed` population: hunk-level, with a file fallback
 
@@ -53,19 +63,26 @@ In batch mode, `--all` additionally lists the **Unexamined** tests; without it t
 
 ## Diagnostic vs certification mode
 
-Batch mode runs in one of two modes, answering two genuinely different questions ([ADR-0038](../../../docs/adr/0038-gate-trust-boundary-and-examined-floor-population.md)):
+Batch mode runs in one of two modes, answering two different questions ([ADR-0038](../../../docs/adr/0038-gate-trust-boundary-and-examined-floor-population.md), [ADR-0064](../../../docs/adr/0064-audit-test-changed-certifies-by-default.md)). **The effective mode is decided here and nowhere else:**
 
-- **Diagnostic** (default — everything above): triage every test, deep-audit **only the flagged suspects**. Answers *"are there hollow tests among the ones most likely to be hollow?"* Cheap and targeted. A clean diagnostic run found no problems **where it looked** — it has not certified the suite, so Gate's examined-floor ([ADR-0035](../../../docs/adr/0035-gate-examined-floor.md)) correctly caps it at `canary`. This is not a shortfall; it is the honest scope of a suspect-only pass.
-- **Certification** (`--certify`): deep-audit a **representative sample sized to the examined-floor ∪ the flagged suspects** (a fixed, publicly-reproducible seeded ordering, not a random draw — see step 2 below), so the examined share of the floor population (rule 7) can clear the floor *legitimately* and a `ship` recommendation stands on breadth evidence. Answers *"is the suite broadly trustworthy enough to stake a release on?"* — the question `ship` actually asks. Opt-in because breadth costs real mutation runs.
+| Run | Effective mode |
+|---|---|
+| `--changed` | **certification** |
+| `--changed --diagnostic` | diagnostic |
+| a directory, glob or whole suite | diagnostic |
+| any of those with `--certify` | **certification** |
 
-Reach for `--certify` when you want a run that can honestly reach `ship`; stay in the default diagnostic mode for a cheap "anything smell hollow?" check.
+`--certify` together with `--diagnostic` is a contradiction: say so in one line and stop.
 
-### `--certify` — how it works
+- **Diagnostic** (everything above): triage every test, deep-audit **only the flagged suspects** (and the rule 8 probes). Answers *"are there hollow tests among the ones most likely to be hollow?"* A clean diagnostic run found no problems **where it looked**, so Gate's examined-floor ([ADR-0035](../../../docs/adr/0035-gate-examined-floor.md)) usually caps it at `canary`.
+- **Certification**: deep-audit a **representative sample sized to the examined-floor ∪ the flagged suspects** (a fixed, publicly-reproducible seeded ordering, not a random draw — see step 2 below), so the examined share of the floor population (rule 7) can clear the floor *legitimately* and a `ship` recommendation stands on breadth evidence. Answers *"are these tests broadly trustworthy enough to release on?"*, the question `ship` asks. It is the default under `--changed`, where the population is what this PR changed. It stays opt-in for wider runs, where breadth costs far more mutation runs.
 
-`--certify` composes with **any** batch population (whole-suite, a dir, a glob, or `--changed`) — it changes *which tests escalate to a mutation*, never the triage step, which still covers the whole resolved population exactly as in diagnostic mode. It is a **batch-only** modifier: on a single named test it is a no-op with a one-line warning (a single test is already fully deep-audited). It is independent of `--examined-floor` — `--certify --examined-floor=25` reads as "certify, but at the cheaper 25% floor."
+### Certification — how it works
+
+Certification applies to **any** batch population (whole-suite, a dir, a glob, or `--changed`) — it changes *which tests escalate to a mutation*, never the triage step, which still covers the whole resolved population exactly as in diagnostic mode. It is **batch-only**: on a single named test `--certify` is a no-op with a one-line warning (a single test is already fully deep-audited). It is independent of `--examined-floor` — `--changed --examined-floor=25` reads as "certify, but at the cheaper 25% floor."
 
 1. **Triage the whole population** (Step 3), exactly as diagnostic mode does — this enumerates every test identity and flags the suspects.
-2. **Draw the sample** — draw from the floor population only (rule 7; pulled-in tests are outside the floor, though rule 8 still applies). The sample is a subset of size `N = ceil(floor% × floor population)` (`floor%` = the effective `--examined-floor`, default 50%, clamped ≥ 25%), drawn by a **pinned sha256 hash-and-sort**, not the agent's judgement of "representative." This is **not** a random draw — the seed is a published constant, so the ordering is arbitrary but fully deterministic and *identity-independent*: reproducible **cross-machine** (a fixture drawn on macOS reproduces identically in Linux/Windows CI) and computable by anyone in advance. That has two consequences worth knowing: a fixed seed means every `--certify` run at a given floor draws the **same** subset, so repeated runs accumulate no new breadth on their own (at a 50% floor, the bottom half of the ordering is never drawn); and the emission carries no seed, ordering, or sample manifest, so neither Gate nor a human reviewer can check after the fact that the documented draw was actually performed — only that the documented *command*, if run, would reproduce it (`gate.mjs --self-test` proves the latter, not the former).
+2. **Draw the sample** — draw from the floor population only (rule 7; pulled-in tests are outside the floor, though rule 8 still applies). The sample is a subset of size `N = ceil(floor% × floor population)` (`floor%` = the effective `--examined-floor`, default 50%, clamped ≥ 25%), drawn by a **pinned sha256 hash-and-sort**, not the agent's judgement of "representative." This is **not** a random draw — the seed is a published constant, so the ordering is arbitrary but fully deterministic and *identity-independent*: reproducible **cross-machine** (a fixture drawn on macOS reproduces identically in Linux/Windows CI) and computable by anyone in advance. That has two consequences worth knowing: a fixed seed means every certification run at a given floor draws the **same** subset, so repeated runs accumulate no new breadth on their own (at a 50% floor, the bottom half of the ordering is never drawn); and the emission carries no seed, ordering, or sample manifest, so neither Gate nor a human reviewer can check after the fact that the documented draw was actually performed — only that the documented *command*, if run, would reproduce it (`gate.mjs --self-test` proves the latter, not the former).
 
    > Sort the triaged identities by `sha256("<SEED>:<id>")` ascending, where `id` is `<file>::<test name>` and `SEED` is the fixed constant `sentinel-certify-v0` (no `--seed` flag in v0). Take the first `N`.
 
@@ -83,9 +100,9 @@ Reach for `--certify` when you want a run that can honestly reach `ship`; stay i
    - A healthy sampled test yields **🟢** the normal way (propose the breaking mutation, run the one test, it fails).
    - A **flagged suspect** with no devisable mutation → **🟡** (unchanged), even when it was also sampled — it still carries a real suspicion signal.
    - A **clean-triaged, sampled** test (drawn for breadth, never flagged), runnable, with **no devisable breaking mutation** → **Unexamined**, *not* 🟡 — triage raised no suspicion to reason about, and routing it to 🟡 would fabricate one and needlessly degrade the run to `WARNED`. **Name it in the report** ("clean-triaged, no breaking mutation found — worth a human look") — a clean test that resists every mutation is itself a mild smell. It gets no `runs[]` record.
-   - **Env not runnable** → **🟡** in both modes, unchanged. You cannot certify what you cannot execute.
+   - **Not passing before mutation** (including an environment that cannot run) → see **Before any mutation**: 🟡 only if flagged, else Unexamined. You cannot certify what you cannot execute.
 5. **Adaptive top-up — the floor clears iff achievable.** Because step 4 can drop a sampled test to Unexamined (not deep-audited), the floor is not cleared "by construction." If drop-outs leave the deep-audited tests **of the floor population** short of the floor (mutated pulled-in tests don't count), **draw the next identities from the same seeded ordering** (skipping ones already in the union) until the floor clears **or the triaged pool is exhausted**. Pool-exhausted-and-still-short → honest `canary`. Counts stay truthful at whatever point the run stops — an interrupted or exhausted run under-reports rather than claiming breadth it never achieved.
-6. **Cost — disclose, don't guard.** The diagnostic `>~15 flagged → narrow scope` guard is **suppressed** in certification (you opted into the expensive path deliberately). Instead, **before running any mutations, print the cost**: how many sampled + suspect tests (K after dedup) will be deep-audited, against the floor population (and how many pulled-in probes come on top), at the chosen floor — so the user can Ctrl-C or lower `--examined-floor` first. This is [ADR-0035](../../../docs/adr/0035-gate-examined-floor.md)'s "surface the cost" applied at audit time. On a large suite a 50% floor is genuinely many one-at-a-time mutation runs; `--examined-floor=25` or a narrower scope is the documented relief.
+6. **Disclose the cost, don't guard.** After the unmutated run and **before the first mutation**, print the number of mutations (sampled + suspects + probes, after dedup), the floor, and the estimated time (the unmutated run's time per test × the number), as `estimated <n> s` or `estimated <n> min`. **Repeat that line in the report**, above the tally: `<n> mutations · floor <f>% · estimated <time>`. Top-up draws add to it, so say how many were added. Do not ask for confirmation: a headless run cannot answer. The user can stop the run, lower `--examined-floor`, or use `--diagnostic`. The diagnostic `>~15 flagged → narrow scope` guard is **suppressed** here ([ADR-0035](../../../docs/adr/0035-gate-examined-floor.md): surface the cost).
 
 ### Certification and the emission
 

@@ -49,7 +49,7 @@ since it ingests self-reports and never re-runs a mutation; letting an Unexamine
 "holds up" tally as if it were Confirmed.
 
 **Diagnostic run**:
-`audit-test`'s default batch behaviour: triage every test, deep-audit **only the flagged suspects**. It
+An `audit-test` batch mode (`--diagnostic`; the default except under `--changed`): triage every test, deep-audit **only the flagged suspects**. It
 answers "are there hollow tests among the ones most likely to be hollow?", cheap and targeted. A clean
 diagnostic run found no problems *where it looked*; it hasn't certified the suite, so it correctly
 caps at `canary` under the examined-floor
@@ -58,7 +58,7 @@ _Avoid_: "normal run" / "default audit" (imprecise about the funnel), "suspect-o
 mechanism, not the question it answers).
 
 **Certification run**:
-An opt-in `audit-test` mode (`--certify`) that deep-audits a **representative random sample sized to the
+An `audit-test` mode (the default under `--changed`, `--certify` elsewhere) that deep-audits a **representative random sample sized to the
 examined-floor across all triaged tests ∪ the flagged suspects**, so `deepAudited / audited` can clear the
 floor *legitimately* and a `ship` recommendation stands on breadth evidence. With a split, the sample and the
 floor cover **changed** tests (in scope through their own file) and leave out **pulled-in** tests (in scope only

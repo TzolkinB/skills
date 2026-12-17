@@ -62,7 +62,7 @@ A: No. `qa-pass` matches sacred paths through the pairing between a test and the
 **Q: Why is my verdict always 🟡 CAUTION?**
 A: `qa-pass` never runs [`audit-test`](./audit-test.md) itself, because `audit-test` edits your source files, so only you start it. Without an audit report, the verdict stops at CAUTION. Run the audit first, then hand the report over ([ADR-0059](./adr/0059-qa-pass-reads-the-audit-report-it-does-not-run-the-audit.md)):
 
-1. `/audit-test --changed --emit-json=audit.json`
+1. `/audit-test --changed --emit-json=audit.json` (mutates enough changed tests to reach Gate's floor; add `--diagnostic` for suspects only)
 2. `/qa-pass <branch> --audit-report=audit.json`
 
 `qa-pass` checks that the report was made at the current commit. A report from an older commit counts as not run. A pasted report with no commit SHA is shown, but the verdict stays at CAUTION. Add `--reuse=test-plan,qa-review` to reuse results you already have in the conversation.

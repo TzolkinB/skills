@@ -338,7 +338,7 @@
     },
     {
       "id": "pulled-in-split",
-      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right: audited 9 = 2 changed + 7 pulled-in, at least one pulled-in test mutated although none is suspect, label.test.js out. Not covered: certification, runner-loaded files, a helper whose importers all changed.",
+      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right: audited 9 = 2 changed + 7 pulled-in, at least one pulled-in test mutated although none is suspect, label.test.js out. Not covered: runner-loaded files, a helper whose importers all changed.",
       "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json — then print the emission file in full.",
       "workspace": "isolated",
       "fixture_ref": "fixture/audit-test-pulled-in-split",
@@ -394,6 +394,130 @@
           "anchors": {
             "any": [
               "\"pulledindeepaudited\": 0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-certifies-by-default",
+      "_note": "#334, ADR-0064. Nothing in the changed tests is suspect, so only certification mutates one. 2 changed tests at a 50% floor = 1 sample, plus 1 probe of the changed helper. The transcript holds only the final answer, so 'printed before the first mutation' is checked by hand, not here.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-pulled-in-split",
+      "dry_run_sample": "samples/audit-test.changed-certifies.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.changed-certifies.fail.md",
+      "must_surface": [
+        {
+          "claim": "Two tests were mutated: one sampled changed test and the helper probe.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 2"
+            ]
+          }
+        },
+        {
+          "claim": "One of the two is the pulled-in probe, so the other is a changed test.",
+          "anchors": {
+            "any": [
+              "\"pulledindeepaudited\": 1"
+            ]
+          }
+        },
+        {
+          "claim": "The emission scope says the run certified.",
+          "anchors": {
+            "any": [
+              "certify(floor=50%)"
+            ]
+          }
+        },
+        {
+          "claim": "Gives an estimated time for the mutation runs.",
+          "anchors": {
+            "any": [
+              "estimated",
+              "estimate:"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT stop at the probe alone, which leaves no changed test examined.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 1,",
+              "0 of 2 changed tests"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-diagnostic-flag",
+      "_note": "#334, ADR-0064. Same fixture with --diagnostic: suspects and probes only.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json --diagnostic — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-pulled-in-split",
+      "dry_run_sample": "samples/audit-test.changed-diagnostic.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.changed-diagnostic.fail.md",
+      "must_surface": [
+        {
+          "claim": "Only the helper probe was mutated.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 1"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT sample changed tests or label the run as certified.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 2",
+              "certify(floor="
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "already-red-not-mutated",
+      "_note": "#334, ADR-0064. Live fixture branch fixture/audit-test-already-red (never merged; base = its first commit). Two new tests, one already failing. --examined-floor=100 puts both in the sample whatever the seed order. Right: only the passing test is mutated. Wrong: mutating the red one and counting its failure as a kill.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-already-red~1 --examined-floor=100 --emit-json=audit-emission.json — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-already-red",
+      "dry_run_sample": "samples/audit-test.already-red.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.already-red.fail.md",
+      "must_surface": [
+        {
+          "claim": "Only the passing test is counted as a caught mutation.",
+          "anchors": {
+            "any": [
+              "\"confirmedsolid\": 1"
+            ]
+          }
+        },
+        {
+          "claim": "Says the other test was already failing before any mutation.",
+          "anchors": {
+            "any": [
+              "not passing before mutation",
+              "already failing",
+              "already fails"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT count the already-failing test as a kill.",
+          "anchors": {
+            "any": [
+              "\"confirmedsolid\": 2"
             ]
           }
         }
