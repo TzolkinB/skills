@@ -21,10 +21,12 @@ change can be traced back to its source without a git-log search.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-17
+
 ### Fixed
 
-- [#339](https://github.com/TzolkinB/skills/pull/339) `TBD` **`/audit-test` asks for the cost line as its own message before the first edit, and a test filter that matches nothing is never a catch.**
-- [#337](https://github.com/TzolkinB/skills/pull/337) `TBD` **`/audit-test` prints the cost before the first mutation, and no longer narrows pulled-in tests by its own judgment.**
+- [#339](https://github.com/TzolkinB/skills/pull/339) `e1e5db2` **`/audit-test` asks for the cost line as its own message before the first edit, and a test filter that matches nothing is never a catch.**
+- [#337](https://github.com/TzolkinB/skills/pull/337) `0a0a97d` **`/audit-test` prints the cost before the first mutation, and no longer narrows pulled-in tests by its own judgment.**
 
 ### Changed
 

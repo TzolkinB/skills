@@ -1,6 +1,6 @@
 # Gate's examined-floor applies to changed tests, not pulled-in ones
 
-**Status: Proposed (2026-12-16).** From [#322](https://github.com/TzolkinB/skills/issues/322). Amends
+**Status: Accepted (2026-12-17).** From [#322](https://github.com/TzolkinB/skills/issues/322). Amends
 [ADR-0035](0035-gate-examined-floor.md) and [ADR-0038](0038-gate-trust-boundary-and-examined-floor-population.md)
 (what the floor measures, and what `--certify` samples under `--changed`) and
 [ADR-0055](0055-audit-test-changed-counts-tests-with-changed-lines.md) (decisions 1 and 4).
