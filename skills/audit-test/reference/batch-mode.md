@@ -3,11 +3,21 @@
 Loaded from Step 1 when the target is a directory, glob, `--changed`, or nothing. The same audit fanned out over a set of test files, with the triage funnel doing the cost control. It's how `/qa-pass` consumes this skill.
 
 1. **Resolve the file set** (Step 1). If discovery matches no test files, report **INCONCLUSIVE — no recognized test files** and stop. A caller like `/qa-pass` must treat INCONCLUSIVE as "the audit did not run," never as a clean result.
-2. **Triage every test** (Step 3), then **deep-audit** (Step 4) the flagged ones, plus a sample under certification (see Diagnostic vs certification mode) — never more than one live mutation across the whole batch, reverting between each.
+2. **Triage every test** (Step 3), then **deep-audit** (Step 4) the flagged ones, plus a sample under certification (see Diagnostic vs certification mode) — only after **Before any mutation**, below — never more than one live mutation across the whole batch, reverting between each.
 3. **Cost guard.** In a diagnostic run the funnel normally keeps deep audits to a handful. If more than ~15 tests flag, or even triage is heavy, report the counts and ask the user to narrow scope rather than grinding the whole suite — deep-audit the highest-smell tests first and say plainly which ones you did **not** reach.
 4. **Report the tally plus flagged-only** (see Output Format). Each flagged entry names the test **and its file path**, so a caller — e.g. `/qa-pass` mapping findings to sacred paths — can locate every finding without re-triaging.
 
 Batch mode judges tests exactly as single-test mode does; it does **not** know or care about sacred paths or branch verdicts — that's the caller's synthesis.
+
+## Before any mutation: run the selected tests unmutated
+
+Every batch run, in either mode. A test that is already failing would look exactly like a caught mutation.
+
+1. Triage and choose first: the flagged suspects, the rule 8 probes, and under certification the sample.
+2. Run **all of them unmutated** and time it, in as few commands as the runner allows.
+3. **Only a test that passed may be mutated.** One that fails or does not run is not mutated. If triage flagged it, it is 🟡 (reasoned only); otherwise it is **Unexamined**. Name it in the report as `not passing before mutation`, with the reason. For a probe, take another passing pulled-in test of that support file; with none, count the file in `unprobedSupport`. Under certification, top up past it (step 5 below).
+4. **If none pass** (no server, no browser, a broken setup), mutate nothing, say why, and apply rule 3 to each.
+5. A test added later by the top-up gets the same unmutated run before its mutation.
 
 ## `--changed` population: hunk-level, with a file fallback
 
@@ -90,9 +100,9 @@ Certification applies to **any** batch population (whole-suite, a dir, a glob, o
    - A healthy sampled test yields **🟢** the normal way (propose the breaking mutation, run the one test, it fails).
    - A **flagged suspect** with no devisable mutation → **🟡** (unchanged), even when it was also sampled — it still carries a real suspicion signal.
    - A **clean-triaged, sampled** test (drawn for breadth, never flagged), runnable, with **no devisable breaking mutation** → **Unexamined**, *not* 🟡 — triage raised no suspicion to reason about, and routing it to 🟡 would fabricate one and needlessly degrade the run to `WARNED`. **Name it in the report** ("clean-triaged, no breaking mutation found — worth a human look") — a clean test that resists every mutation is itself a mild smell. It gets no `runs[]` record.
-   - **Env not runnable** → **🟡** in both modes, unchanged. You cannot certify what you cannot execute.
+   - **Not passing before mutation** (including an environment that cannot run) → see **Before any mutation**: 🟡 only if flagged, else Unexamined. You cannot certify what you cannot execute.
 5. **Adaptive top-up — the floor clears iff achievable.** Because step 4 can drop a sampled test to Unexamined (not deep-audited), the floor is not cleared "by construction." If drop-outs leave the deep-audited tests **of the floor population** short of the floor (mutated pulled-in tests don't count), **draw the next identities from the same seeded ordering** (skipping ones already in the union) until the floor clears **or the triaged pool is exhausted**. Pool-exhausted-and-still-short → honest `canary`. Counts stay truthful at whatever point the run stops — an interrupted or exhausted run under-reports rather than claiming breadth it never achieved.
-6. **Check the tests run, then disclose the cost, then mutate.** First run one in-scope test **unmutated**, with the single-test command, and time it. If it does not pass, **mutate nothing**: report why, leave every test you have not mutated as Unexamined, and count each support file rule 8 names in `unprobedSupport`. Otherwise print, **before the first mutation**, the number of mutations (sampled + suspects + probes, after dedup), the floor, and the estimated time (that run's time × the number), as `estimated <n> s` or `estimated <n> min`. **Repeat that line in the report**, above the tally: `<n> mutations · floor <f>% · estimated <time>`. Do not ask for confirmation: a headless run cannot answer. The user can stop the run, lower `--examined-floor`, or use `--diagnostic`. The diagnostic `>~15 flagged → narrow scope` guard is **suppressed** here ([ADR-0035](../../../docs/adr/0035-gate-examined-floor.md): surface the cost).
+6. **Disclose the cost, don't guard.** After the unmutated run and **before the first mutation**, print the number of mutations (sampled + suspects + probes, after dedup), the floor, and the estimated time (the unmutated run's time per test × the number), as `estimated <n> s` or `estimated <n> min`. **Repeat that line in the report**, above the tally: `<n> mutations · floor <f>% · estimated <time>`. Top-up draws add to it, so say how many were added. Do not ask for confirmation: a headless run cannot answer. The user can stop the run, lower `--examined-floor`, or use `--diagnostic`. The diagnostic `>~15 flagged → narrow scope` guard is **suppressed** here ([ADR-0035](../../../docs/adr/0035-gate-examined-floor.md): surface the cost).
 
 ### Certification and the emission
 

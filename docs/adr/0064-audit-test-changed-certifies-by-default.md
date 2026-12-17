@@ -21,7 +21,8 @@ covered every triaged test, including hundreds pulled in by helpers.
 
 1. `--changed` certifies. `--diagnostic` gives the suspects-only run. `--certify` with `--diagnostic` is refused.
 2. Directory, glob and whole-suite runs stay diagnostic unless `--certify` is given.
-3. One test runs unmutated first. If it does not pass, nothing is mutated.
+3. In every batch run, all selected tests run unmutated first. Only those that pass are mutated, so an already-failing
+   test is never counted as a caught mutation.
 4. The number of mutations and an estimated time are printed before the first mutation, with no confirmation.
 
 ## Consequences
@@ -30,7 +31,7 @@ covered every triaged test, including hundreds pulled in by helpers.
   changed tests need about 1 minute and 102 about 20.
 - No Gate or schema change.
 - The sample is fixed by a seed, so it is reproducible and also predictable (ADR-0041).
-- The estimate comes from one test and can be far off.
+- Each audit costs one extra ordinary run of the selected tests. The estimate can still be far off.
 
 ## Clean-room note
 
