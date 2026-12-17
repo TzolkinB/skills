@@ -21,15 +21,17 @@ change can be traced back to its source without a git-log search.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-17
+
 ### Fixed
 
-- `e2e-impact` diffs against the remote's default branch instead of assuming `main`.
+- [#342](https://github.com/TzolkinB/skills/pull/342) `d83d0f6` `e2e-impact` diffs against the remote's default branch instead of assuming `main`.
 
 ### Changed
 
-- `qa-review` leaves out empty categories and says `No testability blockers found.` when there is no HIGH
+- [#342](https://github.com/TzolkinB/skills/pull/342) `d83d0f6` `qa-review` leaves out empty categories and says `No testability blockers found.` when there is no HIGH
   finding.
-- `prune-tests` leaves out empty sections, and a suite with nothing to prune gets a one-line `Lean` result.
+- [#342](https://github.com/TzolkinB/skills/pull/342) `d83d0f6` `prune-tests` leaves out empty sections, and a suite with nothing to prune gets a one-line `Lean` result.
 - [#341](https://github.com/TzolkinB/skills/pull/341) `10ce915` `qa-pass` recommendations are now **Before merging** or **File an issue**. Follow-up and Nice to have
   are gone, and `Nothing to do.` is a normal result.
 
