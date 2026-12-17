@@ -27,8 +27,8 @@ covered every triaged test, including hundreds pulled in by helpers.
 
 ## Consequences
 
-- A normal `--changed` run takes longer. At the one observed rate (8 browser mutations in about 3 minutes), 6
-  changed tests need about 1 minute and 102 about 20.
+- A normal `--changed` run takes longer. Two observed browser runs took about 23 s and at most about 11 s per
+  mutation (8 in about 3 minutes; 46 in 8 m 19 s), so 102 changed tests need about 9 to 20 minutes.
 - No Gate or schema change.
 - The sample is fixed by a seed, so it is reproducible and also predictable (ADR-0041).
 - Each audit costs one extra ordinary run of the selected tests. The estimate can still be far off.
