@@ -118,7 +118,7 @@ Tests reviewed: N   |   Proposed: X remove / Y merge / Z rewrite / K keep
 **Next:** `/audit-test tests/cart.spec.ts` on the Deferred entries before deciding — don't delete what only it can clear
 ```
 
-If the suite is already lean, say so plainly and list only "Keep" — do not manufacture prunes to fill the template.
+Leave out every section with no entries, and do not manufacture prunes to fill the template. If every test is a `keep` and nothing is Deferred or Confirmed Prune, the report is the heading, the counts line, one line (`Lean: keep all N tests.`) and the `Next:` footer. This shortens the output only: still run every step above, including the overlap grouping and the scenario-boundary check.
 
 Close every plan — full or `--digest` ([shared card](../shared/digest-format.md)) — with that one-line [`Next:` footer](../shared/next-footers.md); it's the same hand-off the Deferred section makes, generalized so every judgment skill ends with one. Pick the row for the result you actually produced: Deferred entries route to `/audit-test`; a plan with none — including one where `--audit-evidence` already promoted every Deferred entry to Confirmed Prune — routes to `--apply` on a clean tree.
 

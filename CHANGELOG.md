@@ -21,9 +21,16 @@ change can be traced back to its source without a git-log search.
 
 ## [Unreleased]
 
+### Fixed
+
+- `e2e-impact` diffs against the remote's default branch instead of assuming `main`.
+
 ### Changed
 
-- `qa-pass` recommendations are now **Before merging** or **File an issue**. Follow-up and Nice to have
+- `qa-review` leaves out empty categories and says `No testability blockers found.` when there is no HIGH
+  finding.
+- `prune-tests` leaves out empty sections, and a suite with nothing to prune gets a one-line `Lean` result.
+- [#341](https://github.com/TzolkinB/skills/pull/341) `10ce915` `qa-pass` recommendations are now **Before merging** or **File an issue**. Follow-up and Nice to have
   are gone, and `Nothing to do.` is a normal result.
 
 ## [2.4.0] - 2026-12-17

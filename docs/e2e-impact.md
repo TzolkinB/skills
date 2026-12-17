@@ -26,7 +26,7 @@ If a changed file reaches no spec through any signal, it lands in an explicit **
 
 ## Prerequisites
 
-Just Claude Code, plus a git repo with `main...HEAD` history, and a Playwright and/or Cypress suite to scan. It reads config files and spec files. It never runs a spec. It adds no network calls of its own.
+Just Claude Code, plus a git repo with history against its base branch (the remote's default branch, unless you name another), and a Playwright and/or Cypress suite to scan. It reads config files and spec files. It never runs a spec. It adds no network calls of its own.
 
 ## Worked example
 

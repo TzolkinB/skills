@@ -29,7 +29,7 @@ A code review from QA asks different questions than a general code review. Can I
    - Function signatures that are hard to mock
    - Too much logic in one function (hard to unit test)
    - Unclear contracts (what goes in, what comes out?)
-5. Report findings by category
+5. Report findings by category. Leave out a category with no findings. A blocker is a **HIGH** finding. If there is none, say `No testability blockers found.` directly under the heading, even when smaller findings follow. Do not add a finding to fill a category.
 6. If `--explain` is present in $ARGUMENTS, append a "Why This Matters" section (see Explain Mode below). Otherwise omit it — default output stays lean.
 7. If `--digest` is present in $ARGUMENTS, emit the [shared digest card](../shared/digest-format.md) **instead of** the report above — the same findings, trimmed to the top three as risk / evidence / action / confidence. This skill's confidence ceiling is **Likely**: it reads source and runs nothing.
 

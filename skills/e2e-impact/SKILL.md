@@ -1,7 +1,7 @@
 ---
 name: e2e-impact
 description: Map a working/PR diff to the Playwright/Cypress E2E specs it plausibly hits — via test-import, route, and selector/test-id signals — with a confidence per spec and an honest run-all fallback when a change can't be traced. Emits a source→spec relevance map.
-argument-hint: "[base ref or diff — defaults to main...HEAD plus the working tree]"
+argument-hint: "[base ref or diff — defaults to the default branch...HEAD plus the working tree]"
 allowed-tools: [Read, Bash, Glob]
 disallowed-tools: [Write, Edit, NotebookEdit]
 ---
@@ -14,7 +14,9 @@ E2E specs drive the app over a browser, so — unlike unit tests — **they don'
 ## Steps
 
 ### 1. Resolve the diff
-Changed files = `git diff --name-only main...HEAD` **plus** the working tree (`git status --porcelain`). $ARGUMENTS may override the base ref. Split the changed files into:
+Find the base ref first. $ARGUMENTS wins. Otherwise use the remote's default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). If that is not set, take the first of `origin/main`, `origin/master`, `main`, `master` that `git rev-parse --verify` accepts. If none exists, ask. Name the base ref you used in the report header.
+
+Changed files = `git diff --name-only <base>...HEAD` **plus** the working tree (`git status --porcelain`). Split the changed files into:
 - **source** — app code (components, routes, handlers, styles);
 - **test-side** — specs, page objects, fixtures, helpers (these give the strongest signal).
 
@@ -42,7 +44,7 @@ A spec can match on several signals; confidence is the **strongest** that select
 ## Output Format
 
 ```
-## e2e-impact: [N changed source files · Playwright | Cypress | both]
+## e2e-impact: [N changed source files · base <ref> · Playwright | Cypress | both]
 
 ### Impacted specs — run these
 - **checkout.spec.ts** — 🟢 High · imports changed `page-objects/checkout.ts`; drives `data-testid="pay-now"` (changed in `Pay.tsx`)
