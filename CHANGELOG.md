@@ -23,7 +23,7 @@ change can be traced back to its source without a git-log search.
 
 ### Changed
 
-- [#334](https://github.com/TzolkinB/skills/issues/334) `TBD` **`/audit-test --changed` now mutates enough changed tests to reach Gate's floor** ([ADR-0064](docs/adr/0064-audit-test-changed-certifies-by-default.md), proposed). It prints the number and an estimated time first, so runs take longer. `--diagnostic` gives the old suspects-only run.
+- [#335](https://github.com/TzolkinB/skills/pull/335) `TBD` **`/audit-test --changed` now mutates enough changed tests to reach Gate's floor** ([ADR-0064](docs/adr/0064-audit-test-changed-certifies-by-default.md), proposed). It prints the number and an estimated time first, so runs take longer. `--diagnostic` gives the old suspects-only run.
 
 ## [2.3.0] - 2026-12-16
 
