@@ -1,7 +1,7 @@
 ---
 name: audit-test
 description: Audit a passing test for false confidence — would it still pass if the code it covers broke? — by running a targeted mutation and reporting what actually happened, not by reasoning alone
-argument-hint: "[test name, test file, test + its code, or a directory/glob/--changed for batch] [--base=<ref>] [--digest] [--explain]"
+argument-hint: "[test name, test file, test + its code, or a directory/glob/--changed for batch] [--base=<ref>] [--diagnostic|--certify] [--digest] [--explain]"
 allowed-tools: [Read, Bash, Glob]
 disable-model-invocation: true
 ---
@@ -26,7 +26,7 @@ Every verdict below is this skill's own account of a mutation it actually ran in
    - **a directory, glob, or `--changed`** → resolve to a set of test files, then run [Batch mode](reference/batch-mode.md). Discover test files with the **multi-ecosystem patterns** below; for `--changed`, list files changed against the merge-base (`git diff --name-only main...HEAD`) filtered to those same patterns, then (against `--base=<ref>` if given, default `main`) narrow the audited population to **the tests whose lines changed** (hunk-level, with a whole-file fallback) as set out in the **`--changed` population** section of [Batch mode](reference/batch-mode.md) — read that section before you count. This is the mode `/qa-pass` calls over a branch's changed tests.
    - **nothing** → default to the whole suite (same patterns) and run [Batch mode](reference/batch-mode.md).
 
-   Batch mode runs **diagnostic** (default — deep-audit only the flagged suspects) or **certification** (`--certify` — deep-audit a floor-sized random sample ∪ the suspects, the opt-in path to an honest `ship`); [Batch mode](reference/batch-mode.md) specifies both.
+   Batch mode runs **certification** (deep-audit a floor-sized sample ∪ the suspects, the path to an honest `ship`; the default under `--changed`) or **diagnostic** (only the flagged suspects; the default elsewhere, or `--diagnostic`); [Batch mode](reference/batch-mode.md) specifies both and which applies.
 
    **Test-file discovery patterns** (extensible by convention — not JS-only, per [ADR-0014](../../docs/adr/0014-sacred-path-integrity-discovery-fails-loud.md)):
    - JS/TS: `**/*.{spec,test}.{js,jsx,ts,tsx,mjs,cjs}`
@@ -166,7 +166,7 @@ as it behaves without this section. `dirty: true` is not a problem to fix before
 legitimately runs against uncommitted changes; it only means Gate discloses that no single commit fully
 describes this run, never a reason to cap on its own.
 
-A **certification** run (`--certify`, [Batch mode](reference/batch-mode.md)) emits the same shape with **no**
+A **certification** run ([Batch mode](reference/batch-mode.md)) emits the same shape with **no**
 schema change — a floor-clearing tally Gate ingests exactly as any other. Two `scope`-side additions keep it
 honest ([ADR-0038](../../docs/adr/0038-gate-trust-boundary-and-examined-floor-population.md)): `scope`
 self-labels the run (e.g. `"certify(floor=50%) · --changed"`), and when the certified scope is narrower than

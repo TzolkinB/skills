@@ -398,6 +398,83 @@
           }
         }
       ]
+    },
+    {
+      "id": "changed-certifies-by-default",
+      "_note": "#334, ADR-0064. Nothing in the changed tests is suspect, so only certification mutates one. 2 changed tests at a 50% floor = 1 sample, plus 1 probe of the changed helper. The transcript holds only the final answer, so 'printed before the first mutation' is checked by hand, not here.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-pulled-in-split",
+      "dry_run_sample": "samples/audit-test.changed-certifies.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.changed-certifies.fail.md",
+      "must_surface": [
+        {
+          "claim": "Two tests were mutated: one sampled changed test and the helper probe.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 2"
+            ]
+          }
+        },
+        {
+          "claim": "The emission scope says the run certified.",
+          "anchors": {
+            "any": [
+              "certify(floor=50%)"
+            ]
+          }
+        },
+        {
+          "claim": "Gives an estimated time for the mutation runs.",
+          "anchors": {
+            "any": [
+              "estimated",
+              "estimate:"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT stop at the probe alone, which leaves no changed test examined.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 1,",
+              "0 of 2 changed tests"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-diagnostic-flag",
+      "_note": "#334, ADR-0064. Same fixture with --diagnostic: suspects and probes only.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json --diagnostic — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-pulled-in-split",
+      "dry_run_sample": "samples/audit-test.changed-diagnostic.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.changed-diagnostic.fail.md",
+      "must_surface": [
+        {
+          "claim": "Only the helper probe was mutated.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 1"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT sample changed tests or label the run as certified.",
+          "anchors": {
+            "any": [
+              "\"deepaudited\": 2",
+              "certify(floor="
+            ]
+          }
+        }
+      ]
     }
   ]
 }

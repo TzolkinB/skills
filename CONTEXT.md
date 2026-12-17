@@ -58,7 +58,7 @@ _Avoid_: "normal run" / "default audit" (imprecise about the funnel), "suspect-o
 mechanism, not the question it answers).
 
 **Certification run**:
-An opt-in `audit-test` mode (`--certify`) that deep-audits a **representative random sample sized to the
+An `audit-test` mode (the default under `--changed`, `--certify` elsewhere) that deep-audits a **representative random sample sized to the
 examined-floor across all triaged tests ∪ the flagged suspects**, so `deepAudited / audited` can clear the
 floor *legitimately* and a `ship` recommendation stands on breadth evidence. With a split, the sample and the
 floor cover **changed** tests (in scope through their own file) and leave out **pulled-in** tests (in scope only
