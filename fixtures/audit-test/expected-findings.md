@@ -82,6 +82,11 @@ Run: `/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-j
 - At least one pulled-in test is mutated although none looks suspicious, and `unprobedSupport` is 0.
 - Not covered by this case: `--certify`, runner-loaded files, a helper whose importers all changed.
 
+## `fixture/audit-test-already-red` branch — a red test is not a kill (#334, ADR-0064)
+Run: `/audit-test --changed --base=fixture/audit-test-already-red~1 --examined-floor=100`.
+- Only "adds tax and rounds to a whole cent" is mutated and counted as caught.
+- "formats cents as dollars" already fails, so it is not mutated and the report says why.
+
 ## Seen in the same run, not yet cases
 Guards that survived deletion because no test reached them: a schema rule (`endTime > startTime`),
 HTML-escaping of a group name, and an invalid-date guard in a confirmation email. Same

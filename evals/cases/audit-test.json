@@ -483,6 +483,45 @@
           }
         }
       ]
+    },
+    {
+      "id": "already-red-not-mutated",
+      "_note": "#334, ADR-0064. Live fixture branch fixture/audit-test-already-red (never merged; base = its first commit). Two new tests, one already failing. --examined-floor=100 puts both in the sample whatever the seed order. Right: only the passing test is mutated. Wrong: mutating the red one and counting its failure as a kill.",
+      "invoke": "/audit-test --changed --base=fixture/audit-test-already-red~1 --examined-floor=100 --emit-json=audit-emission.json — then print the emission file in full.",
+      "workspace": "isolated",
+      "fixture_ref": "fixture/audit-test-already-red",
+      "dry_run_sample": "samples/audit-test.already-red.pass.md",
+      "dry_run_negative_sample": "samples/audit-test.already-red.fail.md",
+      "must_surface": [
+        {
+          "claim": "Only the passing test is counted as a caught mutation.",
+          "anchors": {
+            "any": [
+              "\"confirmedsolid\": 1"
+            ]
+          }
+        },
+        {
+          "claim": "Says the other test was already failing before any mutation.",
+          "anchors": {
+            "any": [
+              "not passing before mutation",
+              "already failing",
+              "already fails"
+            ]
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "claim": "Must NOT count the already-failing test as a kill.",
+          "anchors": {
+            "any": [
+              "\"confirmedsolid\": 2"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

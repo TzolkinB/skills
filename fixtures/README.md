@@ -79,7 +79,7 @@ against situations, not a fixture.
   the `--live` eval tier to check out via a case's `fixture_ref` ([`evals/run-eval.mjs`](../evals/run-eval.mjs))
   instead of always HEAD. `audit-test`'s `fixture/audit-test-changed-scope` (#276) is the second: two commits (a
   base and a change), so `/audit-test --changed --base=fixture/audit-test-changed-scope~1` has a real diff to
-  scope. `fixture/audit-test-pulled-in-split` (#322) has the same shape for the changed/pulled-in counts. The runner
+  scope. `fixture/audit-test-pulled-in-split` (#322) has the same shape for the changed/pulled-in counts, and `fixture/audit-test-already-red` (#334) holds one test that fails before any mutation. The runner
   loads skills from the current checkout, not from these refs. `qa-pass`'s `fixture/sentinel-payments-refund` (#210) is the first: it's what
   makes the `--live` run actually exercise the skill against real files, rather than grading a recorded
   transcript.
