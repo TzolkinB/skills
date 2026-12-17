@@ -78,5 +78,5 @@ A: No — that needs a mutation. `prune-tests` hands that judgment to [`audit-te
 
 - **Deleting a weak-looking test that is the only guard of a real behavior.** When scenario equivalence is uncertain, keep the test. This is the whole conservative stance.
 - **Merging across scenario classes.** Expected-use, edge, and failure cases do not consolidate just because their setup looks similar.
-- **Manufacturing prunes to fill the template.** If the suite is already lean, say so and list only _Keep_.
+- **Manufacturing prunes to fill the template.** If every test is a keep, the report says `Lean: keep all N tests.` and leaves out the empty sections.
 - **Judging false confidence here.** Whether a test never verifies its code is [`audit-test`](./audit-test.md)'s call. List it as deferred. Do not prune it based on a guess.
