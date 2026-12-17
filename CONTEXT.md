@@ -49,7 +49,7 @@ since it ingests self-reports and never re-runs a mutation; letting an Unexamine
 "holds up" tally as if it were Confirmed.
 
 **Diagnostic run**:
-`audit-test`'s default batch behaviour: triage every test, deep-audit **only the flagged suspects**. It
+An `audit-test` batch mode (`--diagnostic`; the default except under `--changed`): triage every test, deep-audit **only the flagged suspects**. It
 answers "are there hollow tests among the ones most likely to be hollow?", cheap and targeted. A clean
 diagnostic run found no problems *where it looked*; it hasn't certified the suite, so it correctly
 caps at `canary` under the examined-floor

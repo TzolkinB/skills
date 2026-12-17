@@ -973,7 +973,7 @@ export function gate(bundle, { examinedFloor, executedFloor, maxAgeMinutes } = {
           : confirmedClean && blocker
             ? `audit-test PASSED + confirmed but ${blocker} → canary (#322) — ${auditScope(audit)}`
             : confirmedClean
-              ? `audit-test PASSED + confirmed but only ${examinedPct}% examined (${examined} of ${population} ${split ? 'changed' : 'triaged'} tests) → canary (a diagnostic run — no problems found among the suspects it examined, which is not a certification of the whole suite; below the ${floor}% examined-floor — coverage-aware ship gate, #127)`
+              ? `audit-test PASSED + confirmed but only ${examinedPct}% examined (${examined} of ${population} ${split ? 'changed' : 'triaged'} tests) → canary (no problems found among the tests it mutated, which is too few to certify the rest; below the ${floor}% examined-floor — coverage-aware ship gate, #127)`
               : auditResult === 'FAILED'
                 ? 'audit-test FAILED (confirmed false-confidence) → canary (a hollow test — fix it; not a red build)'
                 : auditResult === 'WARNED'
@@ -1226,7 +1226,7 @@ export function renderReport(bundle, gateEntry) {
     // Lowering the floor cannot fix this, so don't suggest it.
     L.push(`> \`ship\` is out of reach for this run: ${blocker} (#322).`);
   } else if (belowExaminedFloor) {
-    L.push(`> \`ship\` needs a *certification*-scope \`audit-test\` verdict — this run was **diagnostic**: no problems found among the suspects it examined (${auditScope(auditEv)}), which is not evidence about the rest of the suite. Run audit-test's certification mode (\`--certify\`) for a representative-breadth verdict, or re-gate with a consciously lower (but never below ${EXAMINED_FLOOR_MIN}%) \`--examined-floor\` to accept this narrower certified scope.`);
+    L.push(`> \`ship\` needs a *certification*-scope \`audit-test\` verdict — this run mutated too few: no problems found among the tests it examined (${auditScope(auditEv)}), which is not evidence about the rest of the suite. Run audit-test with certification (the default under \`--changed\`, \`--certify\` elsewhere) for a representative-breadth verdict, or re-gate with a consciously lower (but never below ${EXAMINED_FLOOR_MIN}%) \`--examined-floor\` to accept this narrower certified scope.`);
   } else if (auditOpaqueOrAbsent) {
     L.push('> `ship` needs a *parsed* confirmed-clean `audit-test` verdict to unlock — an opaque or absent `audit-test` caps credibility at `canary`. Run `/audit-test --emit-json=<path>` and pass it via `--audit-test-json` to raise the ceiling.');
   }

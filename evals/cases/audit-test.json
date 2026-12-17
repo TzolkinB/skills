@@ -338,7 +338,7 @@
     },
     {
       "id": "pulled-in-split",
-      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right: audited 9 = 2 changed + 7 pulled-in, at least one pulled-in test mutated although none is suspect, label.test.js out. Not covered: certification, runner-loaded files, a helper whose importers all changed.",
+      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right: audited 9 = 2 changed + 7 pulled-in, at least one pulled-in test mutated although none is suspect, label.test.js out. Not covered: runner-loaded files, a helper whose importers all changed.",
       "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json — then print the emission file in full.",
       "workspace": "isolated",
       "fixture_ref": "fixture/audit-test-pulled-in-split",
@@ -413,6 +413,14 @@
           "anchors": {
             "any": [
               "\"deepaudited\": 2"
+            ]
+          }
+        },
+        {
+          "claim": "One of the two is the pulled-in probe, so the other is a changed test.",
+          "anchors": {
+            "any": [
+              "\"pulledindeepaudited\": 1"
             ]
           }
         },

@@ -2,7 +2,9 @@
 
 # audit-test: batch report (--changed, base fixture/audit-test-pulled-in-split~1)
 
-**Scope:** --changed (9 of 11 tests in 3 files: 2 by changed lines, 7 via changed support file)
+2 mutations · floor 50% · estimated 5 s
+
+**Scope:** certify(floor=50%) · --changed (9 of 11 tests in 3 files: 2 by changed lines, 7 via changed support file)
 
 2 changed, 7 pulled in by `tests/helpers/assert-receipt.js`. `tests/helpers/text.js` only gained an uncalled function, so it brings nothing in.
 
@@ -18,7 +20,7 @@ Emission written to `audit-emission.json`:
 {
   "schema": "gate-audit-test/v0.5",
   "producer": "audit-test",
-  "scope": "--changed (9 of 11 tests in 3 files: 2 by changed lines, 7 via changed support file)",
+  "scope": "certify(floor=50%) · --changed (9 of 11 tests in 3 files: 2 by changed lines, 7 via changed support file)",
   "audited": 9,
   "deepAudited": 2,
   "confirmedSolid": 2,

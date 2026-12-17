@@ -194,11 +194,11 @@ assumed from context. Then interpret it honestly:
   - examined-nothing / reasoning-only: the audit ran but proved nothing (deep-audited 0, or the env wasn't
     runnable) — nothing was execution-verified, so credibility is unconfirmed.
   - **below the examined-floor**: `PASSED` + `confirmed`, but the deep-audited fraction fell short of the
-    floor (default 50%) — this was a **diagnostic** run (it examined the suspects a triage flagged, and found no
-    problems among them), not a **certification** of the whole suite
+    floor (default 50%) — no problems among the tests it mutated, but too few for a **certification** (a diagnostic run, or one
+    that could not reach the floor)
     ([#127](https://github.com/TzolkinB/skills/issues/127),
     [ADR-0038](../../docs/adr/0038-gate-trust-boundary-and-examined-floor-population.md)). Run audit-test's
-    certification mode (`--certify`) for a representative-breadth verdict, or re-gate with a consciously lower
+    certification (default under `--changed`, `--certify` elsewhere) for a representative-breadth verdict, or re-gate with a consciously lower
     `--examined-floor` (never below 25%) to accept this narrower certified scope. Neither helps when a v0.5 run has
     no changed tests or an unprobed support file.
   - **execution incomplete (below the executed-floor)**: an execution suite reported `PASSED` (or `WARNED`),

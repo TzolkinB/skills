@@ -5,6 +5,8 @@
 (what the floor measures, and what `--certify` samples under `--changed`) and
 [ADR-0055](0055-audit-test-changed-counts-tests-with-changed-lines.md) (decisions 1 and 4).
 
+> **Amended 2026-12-16 by [ADR-0064](0064-audit-test-changed-certifies-by-default.md):** the rejection of certifying every PR no longer holds; `--changed` certifies by default.
+
 ## Context
 
 A modified helper brings every test file that imports it into `--changed`, and Gate measured the floor against
