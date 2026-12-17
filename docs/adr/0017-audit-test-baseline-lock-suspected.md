@@ -1,7 +1,7 @@
 # audit-test flags a suspected baseline-lock — a live assertion pinned to the wrong value — as its own finding, not a 🟢
 
-**Status: Proposed.** The gap is proven (EXPERIMENT-0002, 2026-07-11, blinded); the remedy below is
-designed, not yet built. This ADR is the mirror of [ADR-0016](0016-audit-test-reachability-guard.md):
+**Status: Accepted (2026-12-17).** The gap is proven (EXPERIMENT-0002, 2026-07-11, blinded); the remedy below is
+built (the ⚠️ verdict and `reference/baseline-lock-check.md`). No eval case covers it yet. This ADR is the mirror of [ADR-0016](0016-audit-test-reachability-guard.md):
 0016 refused to let a *stale harness* fabricate a **false 🔴**; this one refuses to let a
 *wrong-but-live assertion* earn a **false 🟢**.
 

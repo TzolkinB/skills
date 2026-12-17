@@ -33,10 +33,10 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 
 | # | Decision | Tracking |
 |---|---|---|
-| [0017](0017-audit-test-baseline-lock-suspected.md) | `audit-test` flags a suspected baseline-lock as its own finding, not a 🟢 | Gap proven (EXPERIMENT-0002); remedy designed, unbuilt |
 | [0023](0023-selector-guard-static-testid-drift-check.md) | `selector-guard` — static test-id reconciliation before a browser launches | [#78](https://github.com/TzolkinB/skills/issues/78), post-v1 fast-follow |
 | [0026](0026-live-evals-opt-in-pr-and-scheduled-drift.md) | Live skill-eval runs are opt-in per PR and scheduled for drift | `--live` is wired in `run-eval.mjs`; the CI trigger model is unbuilt |
 | [0044](0044-repo-level-coverage-inventory-obligation-driver.md) | Repo-level obligation-driven coverage inventory as a v2 driver | [mattpocock/skills#654](https://github.com/mattpocock/skills/issues/654) |
+| [0060](0060-test-plan-budget-filter-and-ranking.md) | `test-plan` budget, relevance filter and ranking | [#316](https://github.com/TzolkinB/skills/issues/316), shipped; tuning from real runs |
 
 ## Index
 
@@ -58,7 +58,7 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 | [0014](0014-sacred-path-integrity-discovery-fails-loud.md) | The sacred-path FAIL fails loud, never silent: zero matches is INCONCLUSIVE | Accepted 2026-07-10 |
 | [0015](0015-shared-behavior-contract-read-with-merge-go-plan.md) | Three skills share one behavior-contract read; the three-into-one merge is designed but not taken | Accepted 2026-07-10 |
 | [0016](0016-audit-test-reachability-guard.md) | `audit-test` gates a 🔴 behind a harness-reachability check | Accepted 2026-07-10 |
-| [0017](0017-audit-test-baseline-lock-suspected.md) | A suspected baseline-lock is its own finding, not a 🟢 | **Proposed** |
+| [0017](0017-audit-test-baseline-lock-suspected.md) | A suspected baseline-lock is its own finding, not a 🟢 | Accepted 2026-12-17 |
 | [0018](0018-debug-test-drift-triage.md) | `debug-test` drift mode: classify an already-red test as external drift vs. code regression | Accepted 2026-07-13 |
 | [0019](0019-audit-test-reachability-warm-dev-propagation.md) | Reachability covers warm dev-server propagation, not just a stale build | Accepted 2026-07-13 |
 | [0020](0020-suite-trigger-model-leaves-user-invoked.md) | Trigger model: leaf skills are user-invoked, discovery goes through the router | Accepted 2026-07-14 |
@@ -102,9 +102,9 @@ The four ADRs that are **not yet in force**. This is the list worth sweeping at 
 | [0058](0058-audit-test-slow-run-cap-and-throw-first.md) | `audit-test` caps slow runs (2× normal, process-group kill); throw-first declined as a default step | Accepted 2026-11-25 |
 | [0059](0059-qa-pass-reads-the-audit-report-it-does-not-run-the-audit.md) | `qa-pass` reads an `audit-test` report (bound to `HEAD` by SHA); it does not run the audit | Accepted 2026-12-09 |
 | [0060](0060-test-plan-budget-filter-and-ranking.md) | `test-plan` ranks its cases, filters low-value ones, and stops at about 12 | Proposed 2026-12-09 |
-| [0061](0061-suite-hygiene-rules-reuse-tags-one-pattern.md) | Skills that propose test changes reuse what the project already has | Proposed 2026-12-10 |
-| [0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md) | Gate's examined-floor applies to changed tests, not pulled-in ones | Proposed 2026-12-16 |
-| [0064](0064-audit-test-changed-certifies-by-default.md) | `audit-test --changed` certifies by default | Proposed 2026-12-16 |
+| [0061](0061-suite-hygiene-rules-reuse-tags-one-pattern.md) | Skills that propose test changes reuse what the project already has | Accepted 2026-12-17 |
+| [0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md) | Gate's examined-floor applies to changed tests, not pulled-in ones | Accepted 2026-12-17 |
+| [0064](0064-audit-test-changed-certifies-by-default.md) | `audit-test --changed` certifies by default | Accepted 2026-12-17 |
 
 ## By area
 

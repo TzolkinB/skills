@@ -1,6 +1,6 @@
 # Skills that propose test changes reuse what the project already has
 
-**Status: Proposed (2026-12-10).** Small rules added to four skills. No new skill.
+**Status: Accepted (2026-12-17).** Small rules added to four skills. No new skill.
 
 ## Context
 

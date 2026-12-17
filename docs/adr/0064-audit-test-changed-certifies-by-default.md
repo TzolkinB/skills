@@ -1,6 +1,6 @@
 # `audit-test --changed` certifies by default
 
-**Status: Proposed (2026-12-16).** From [#334](https://github.com/TzolkinB/skills/issues/334). Amends
+**Status: Accepted (2026-12-17).** From [#334](https://github.com/TzolkinB/skills/issues/334). Amends
 [ADR-0038](0038-gate-trust-boundary-and-examined-floor-population.md) Decision 1 (certification was opt-in) for
 `--changed` only.
 
