@@ -18,7 +18,7 @@ Every batch run, in either mode. A test that is already failing would look exact
 3. **Only a test that passed may be mutated.** One that fails or does not run is not mutated. If triage flagged it, it is 🟡 (reasoned only); otherwise it is **Unexamined**. Name it in the report as `not passing before mutation`, with the reason. For a probe, take another passing pulled-in test of that support file; with none, count the file in `unprobedSupport`. Under certification, top up past it (step 5 below).
 4. **If none pass** (no server, no browser, a broken setup), mutate nothing, say why, and apply rule 3 to each.
 5. A test added later by the top-up gets the same unmutated run before its mutation.
-6. **Now, before editing any source file, print the cost**, in either mode: `<n> mutations · floor <f>% · estimated <time>`, where `<n>` is the selected tests that passed (after dedup) and the time is the unmutated run's time per test × `<n>`. **The first mutation comes after this line, never before it.** Repeat it in the report, above the tally, and say how many top-up draws were added. Do not ask for confirmation: a headless run cannot answer.
+6. **Now, before editing any source file, print the cost** as a message of its own, not as part of a sentence about what you are doing and not only in the report, in either mode: `<n> mutations · floor <f>% · estimated <time>`, where `<n>` is the selected tests that passed (after dedup) and the time is the unmutated run's time per test × `<n>`. **The first mutation comes after this line, never before it.** Repeat it in the report, above the tally, and say how many top-up draws were added. Do not ask for confirmation: a headless run cannot answer.
 
 ## `--changed` population: hunk-level, with a file fallback
 

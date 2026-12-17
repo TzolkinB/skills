@@ -23,6 +23,7 @@ change can be traced back to its source without a git-log search.
 
 ### Fixed
 
+- [#338](https://github.com/TzolkinB/skills/issues/338) `TBD` **`/audit-test` asks for the cost line as its own message before the first edit, and a test filter that matches nothing is never a catch.**
 - [#337](https://github.com/TzolkinB/skills/pull/337) `TBD` **`/audit-test` prints the cost before the first mutation, and no longer narrows pulled-in tests by its own judgment.**
 
 ### Changed

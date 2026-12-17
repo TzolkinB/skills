@@ -15,6 +15,6 @@ Loaded from Step 4 (deep audit). "Run just that one test" is framework-specific 
 - **Jest:** use `jest --runTestsByPath '<file>' -t '<test name>'`, or escape the characters (`\[id\]`). Verified: a bare bracketed path listed no tests; both fixes listed exactly the one file.
 - **Vitest:** the filter is a plain substring, so pass the path **as is** and quote it. Do **not** escape — `\[id\]` matches nothing. Verified with `vitest list`: bare listed the test, escaped listed none.
 - **Playwright:** file args are regexes, so a bare `[id]` matches nothing ("Total: 0 tests"). Escape the characters (`'src/\[id\]/a.spec.ts'`). Verified with `--list`: escaped listed exactly one test.
-- Whatever the runner, the rule below still decides: if you cannot confirm exactly one test ran, fall back to 🟡.
+- Whatever the runner, the rule below still decides.
 
-If the name is ambiguous (duplicate names, parametrized cases), target by file + name and **confirm the run executed exactly one test**. A selector that matches zero tests "passes" vacuously and would fake a 🟢 — if you can't confirm exactly one test ran, fall back to 🟡.
+**Every run, unmutated or mutated, must show that exactly one test ran** (read the runner's count; for a command that covers several tests, the count you selected). A selector that matches nothing proves nothing: some runners exit non-zero, which looks like a catch (🟢), and others exit 0, which looks like a survival (🔴). Record neither. Fix the selector and run again, or fall back to 🟡. Playwright's `-g` matches the describe and test titles joined by spaces, not by `›`. For duplicate or parametrized names, target by file + name.
