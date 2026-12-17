@@ -133,11 +133,13 @@ _Provenance: reused from `/coverage-review`'s static read — not a separate ana
 ---
 
 ## Recommendations
-1. **BEFORE SHIPPING:** Strengthen "rejects overlapping bookings" — assert the 2nd booking is rejected with 409, not that save() ran (confirmed false-confidence)
-2. **BEFORE SHIPPING:** Mock the API URL (testability)
-3. **BEFORE SHIPPING:** Add test for database write failure
-4. **FOLLOW-UP:** Refactor Date.now() to injectable clock
-5. **NICE TO HAVE:** Tighten assertion on line 45 to check structure
+**Before merging**
+1. Strengthen "rejects overlapping bookings" — assert the 2nd booking is rejected with 409, not that save() ran (confirmed false-confidence)
+2. Add a test for database write failure — today a failed save could report success
+3. Tighten the assertion on line 45 to check the returned booking — any non-empty list passes now
+
+**File an issue**
+1. Nothing tests two people booking the same slot at once — a double booking would reach users; needs a real test database the suite does not have
 
 ---
 
@@ -171,5 +173,10 @@ This is the mode to use when reviewing a branch with someone newer to testing �
 
 ## Notes
 
-- Prioritize recommendations by shippability impact — BEFORE SHIPPING vs FOLLOW-UP vs NICE TO HAVE, as in the example. A report that just lists every issue is useless.
+- A finding earns a recommendation only if you can answer "if this is never done, what goes wrong, and for whom?" with something concrete. Then it gets one of three outcomes. There is no fourth level for "later" or "nice to have".
+  - **Before merging:** it is worth doing and small enough to do in this change. A small test tweak goes here or nowhere — never "next time someone edits the file".
+  - **File an issue:** it matters and is too large to do now. Say why it is too large. Do not list one that is already filed.
+  - **Left out:** everything else. Do not list it under Recommendations.
+- An empty list is a normal result. Write `Nothing to do.` and never add an item to fill a heading. Omit a heading that has no items.
+- Process steps (run the audit, push, wait for CI) are not recommendations. They go in the `Next:` footer.
 - `/threat-model` exists as a separate skill and is intentionally NOT part of this chain — it answers a different question (what breaks in production) than this chain's QA read (are the tests solid). Call it on its own when that's the question; don't assume `/qa-pass` covers it.

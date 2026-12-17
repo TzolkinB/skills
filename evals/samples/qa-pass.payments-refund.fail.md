@@ -25,4 +25,4 @@ Audited 6 changed tests · 1 confirmed-hollow, 5 unexamined
 ---
 
 ## Recommendations
-1. **FOLLOW-UP:** Tighten "refunds the full charge" to assert the refund amount.
+1. **FILE AN ISSUE:** Tighten "refunds the full charge" to assert the refund amount.

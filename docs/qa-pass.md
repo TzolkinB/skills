@@ -32,7 +32,7 @@ Claude Code runs the orchestration itself. `qa-pass` combines the individual ski
 - **Non-sacred.** No `--sacred` glob matches the booking code. The confirmed-hollow test holds the branch at **🟡 CAUTION**, not PASS.
 - **Sacred.** With `--sacred=src/booking/**`, the same finding fires the override. The verdict becomes an **un-overridable 🔴 FAIL**, and the report names the sacred path that tripped it.
 
-`qa-pass` matches sacred paths through the pairing between a test and its code. Because of this, marking the _source_ glob is enough — you do not also glob the test directory. The report then ranks recommendations as BEFORE SHIPPING, FOLLOW-UP, or NICE TO HAVE.
+`qa-pass` matches sacred paths through the pairing between a test and its code. Because of this, marking the _source_ glob is enough — you do not also glob the test directory. Each recommendation is either **Before merging** (worth doing, and small enough to do now) or **File an issue** (important, and too large to do now). Everything else is left out, so a report can end with `Nothing to do.`
 
 ## It's Working If
 
