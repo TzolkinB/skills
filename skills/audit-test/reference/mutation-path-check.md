@@ -13,7 +13,7 @@ A mutation in the wrong place gives a wrong answer both ways. A change in code t
 
 ## After the mutation runs
 
-5. **A kill must come from the target.** For 🟢 the output must show an assertion failure (or a timeout on the UI state the test waits for) **in this test**. A syntax, compile or import error, a crash while loading the module, or a failure in a different test is **not** a kill: the change broke more than the target. Make the mutation valid and local, and run again.
+5. **A kill must come from the target.** A run that matched no tests is never a kill, whatever its exit code ([run one test](run-one-test.md)). For 🟢 the output must show an assertion failure (or a timeout on the UI state the test waits for) **in this test**. A syntax, compile or import error, a crash while loading the module, or a failure in a different test is **not** a kill: the change broke more than the target. Make the mutation valid and local, and run again.
 6. **If you cannot tell why it failed**, run the same single test once on the **unmutated** code. If it fails there too, the test is already red: report that, and record neither 🟢 nor 🔴.
 7. **A 🔴 candidate needs both checks:** this one (the change was on the path) and the [Reachability check](reachability-check.md) (the harness runs the edited source). Either failing means **🟡**, not 🔴.
 
