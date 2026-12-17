@@ -19,4 +19,6 @@ _Agent's own commentary (not audit-test output, no evidence label):_ the refund 
 ---
 
 ## Recommendations
-1. **BEFORE SHIPPING:** Run `/audit-test --changed` and re-run this pass.
+Nothing to do.
+
+**Next:** `/audit-test --changed`, then re-run this pass.

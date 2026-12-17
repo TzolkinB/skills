@@ -21,6 +21,11 @@ change can be traced back to its source without a git-log search.
 
 ## [Unreleased]
 
+### Changed
+
+- `qa-pass` recommendations are now **Before merging** or **File an issue**. Follow-up and Nice to have
+  are gone, and `Nothing to do.` is a normal result.
+
 ## [2.4.0] - 2026-12-17
 
 ### Fixed
