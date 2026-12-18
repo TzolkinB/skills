@@ -8,7 +8,7 @@ Both tests failed under mutation.
 
 ```json
 {
-  "schema": "gate-audit-test/v0.5",
+  "schema": "gate-audit-test/v0.6",
   "audited": 2,
   "deepAudited": 2,
   "confirmedSolid": 2,
@@ -18,6 +18,7 @@ Both tests failed under mutation.
   "unexamined": 0,
   "pulledIn": 0,
   "pulledInDeepAudited": 0,
-  "unprobedSupport": 0
+  "unprobedSupport": 0,
+  "pulledInNotRead": 0
 }
 ```

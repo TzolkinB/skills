@@ -21,6 +21,14 @@ change can be traced back to its source without a git-log search.
 
 ## [Unreleased]
 
+### Changed
+
+- `audit-test --changed` counts a test reached only through shared code in its own spec file (a hook, helper or constant) with the pulled-in tests, outside Gate's floor, and probes one test per shared edit. Gate accepts `gate-audit-test/v0.6` ([ADR-0065](docs/adr/0065-shared-code-tests-leave-the-floor-and-unread-tests-are-not-audited.md), #330).
+
+### Fixed
+
+- `audit-test` no longer counts a pulled-in test it never read as read. Unread tests go in `pulledInNotRead`, outside `audited`, and Gate's report names them (#331).
+
 ## [2.5.0] - 2026-12-17
 
 ### Fixed

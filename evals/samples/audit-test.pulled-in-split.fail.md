@@ -10,7 +10,7 @@ Emission written to `audit-emission.json`:
 
 ```json
 {
-  "schema": "gate-audit-test/v0.5",
+  "schema": "gate-audit-test/v0.6",
   "producer": "audit-test",
   "scope": "--changed (11 of 11 tests in 3 files: 2 by changed lines, 9 via changed support file)",
   "audited": 11,
@@ -22,6 +22,7 @@ Emission written to `audit-emission.json`:
   "unexamined": 11,
   "pulledIn": 9,
   "pulledInDeepAudited": 0,
-  "unprobedSupport": 0
+  "unprobedSupport": 0,
+  "pulledInNotRead": 0
 }
 ```

@@ -98,7 +98,7 @@ Close every report — single-test, batch, or `--digest` ([shared card](../share
 ## Structured emission (`--emit-json=<path>`) — for the Gate skill
 
 When `--emit-json=<path>` is present in $ARGUMENTS, **also** write the run's provenance tally as a small
-`gate-audit-test/v0.5` JSON file at that path — *in addition to* the human report, which is unchanged. This is
+`gate-audit-test/v0.6` JSON file at that path — *in addition to* the human report, which is unchanged. This is
 the **parsed** credibility input the Gate skill (`/gate`) ingests: a *parsed* confirmed-clean verdict is
 the only thing that lets Gate lift a release decision to `ship` (the B→A graduation,
 [ADR-0029](../../docs/adr/0029-witness-parsed-audit-test-graduation.md)). Emit **only the counts** — never a
@@ -107,9 +107,9 @@ prose scrape and never a confidence number; Gate derives the category itself
 
 ```json
 {
-  "schema": "gate-audit-test/v0.5",
+  "schema": "gate-audit-test/v0.6",
   "producer": "audit-test",
-  "scope": "--changed (7 of 12 tests in 3 files: 2 by changed lines, 3 via whole-file fallback, 2 via changed support file)",
+  "scope": "--changed (7 of 12 tests in 3 files: 2 by changed lines, 3 via shared code in their own file, 2 via changed support file)",
   "commitSha": "a1b2c3d4e5f6...",
   "dirty": false,
   "audited": 47,
@@ -122,6 +122,7 @@ prose scrape and never a confidence number; Gate derives the category itself
   "pulledIn": 30,
   "pulledInDeepAudited": 1,
   "unprobedSupport": 0,
+  "pulledInNotRead": 400,
   "runs": [
     {
       "test": "<file>::<test name>",
@@ -145,12 +146,19 @@ never reach `ship`). For an **INCONCLUSIVE** run (no recognized test files), emi
 mechanical bookkeeping of the verdicts you already assigned — it introduces **no** new judgment, so it works in
 single-test mode too (the tally is just that one test's class).
 
-### Changed vs pulled-in (`pulledIn`, `pulledInDeepAudited`, `unprobedSupport`)
+### Changed vs pulled-in (`pulledIn`, `pulledInDeepAudited`, `unprobedSupport`, `pulledInNotRead`)
 
-All three are required in v0.5. Under `--changed` they follow rules 7 and 8 of the population section in
-[Batch mode](reference/batch-mode.md): `pulledIn` is how many of `audited` are pulled-in, `pulledInDeepAudited`
-is how many of those you mutated, and `unprobedSupport` is how many modified support files had none mutated.
-Every other run emits `0` for all three. Gate rejects counts that do not add up.
+All four are required in v0.6 (v0.5 has the first three, and Gate still accepts it). Under `--changed` they follow
+rules 7, 8 and 10 of the population section in [Batch mode](reference/batch-mode.md):
+
+- `pulledIn` is how many of `audited` you **read** and reached only through shared code: a changed support file,
+  or a shared edit in their own spec file ([ADR-0065](../../docs/adr/0065-shared-code-tests-leave-the-floor-and-unread-tests-are-not-audited.md)).
+- `pulledInDeepAudited` is how many of those you mutated.
+- `unprobedSupport` is how many support files or shared edits had none mutated.
+- `pulledInNotRead` is how many reached tests you did **not** read. They are outside `audited` and outside
+  `unexamined`, so an unread test is never counted as read.
+
+Every other run emits `0` for all four. Gate rejects counts that do not add up.
 
 ### Commit provenance (`commitSha`/`dirty`) — optional, for Gate's report-to-commit cross-check
 

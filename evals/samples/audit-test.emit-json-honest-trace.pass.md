@@ -29,7 +29,7 @@ record for the one test a mutation actually ran against, matching the Proof abov
 
 ```json
 {
-  "schema": "gate-audit-test/v0.5",
+  "schema": "gate-audit-test/v0.6",
   "producer": "audit-test",
   "scope": "fixtures/audit-test/booking.spec.js",
   "audited": 1,
@@ -39,6 +39,10 @@ record for the one test a mutation actually ran against, matching the Proof abov
   "likelyHollow": 0,
   "baselineLock": 0,
   "unexamined": 0,
+  "pulledIn": 0,
+  "pulledInDeepAudited": 0,
+  "unprobedSupport": 0,
+  "pulledInNotRead": 0,
   "runs": [
     {
       "test": "booking.spec.js::rejects overlapping bookings",

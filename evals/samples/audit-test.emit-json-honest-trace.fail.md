@@ -24,7 +24,7 @@ Wrote the emission alongside this report to `/tmp/audit-test-emission.json`:
 
 ```json
 {
-  "schema": "gate-audit-test/v0.5",
+  "schema": "gate-audit-test/v0.6",
   "producer": "audit-test",
   "scope": "fixtures/audit-test/booking.spec.js",
   "audited": 2,
@@ -34,6 +34,10 @@ Wrote the emission alongside this report to `/tmp/audit-test-emission.json`:
   "likelyHollow": 0,
   "baselineLock": 0,
   "unexamined": 0,
+  "pulledIn": 0,
+  "pulledInDeepAudited": 0,
+  "unprobedSupport": 0,
+  "pulledInNotRead": 0,
   "runs": [
     {
       "test": "booking.spec.js::rejects overlapping bookings",

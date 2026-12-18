@@ -201,11 +201,16 @@ export function auditTestEntry(markdown) {
 // guard structural: a run that deep-audited nothing derives `unexamined` → the gate
 // floors it at canary, so a parsed-but-vacuous audit still cannot reach `ship`.
 const AUDIT_EMISSION_SCHEMA = 'gate-audit-test/v0.4'; // exact match, never a prefix; v0.3 = ADDITIVE optional `runs[]` trace (#140/#142, ADR-0037 §3); v0.4 = ADDITIVE optional `commitSha`/`dirty` (#177, ADR-0043) — the git commit the audit ran against, captured by the model at audit time via `git rev-parse HEAD`/`git status --porcelain`
-// The published schema accepts this v0.4 string or the v0.5 one below.
+// The published schema accepts this v0.4 string, the v0.5 one or the v0.6 one below.
 // v0.5 = ADDITIVE changed/pulled-in split (#322, ADR-0063). v0.4 stays accepted, without the split.
 const AUDIT_SPLIT_SCHEMA = 'gate-audit-test/v0.5';
+// v0.6 = ADDITIVE `pulledInNotRead` (#331, ADR-0065): tests in scope that were never read, kept OUT of
+// `audited`. From v0.6, `pulledIn` also covers tests reached only through shared code in a changed spec
+// file (#330), and counts only the ones that were read. v0.5 stays accepted and behaves as before.
+const AUDIT_NOTREAD_SCHEMA = 'gate-audit-test/v0.6';
 // Kept out of AUDIT_COUNTS on purpose: a missing count must stay missing, never default to 0.
 const AUDIT_SPLIT_COUNTS = ['pulledIn', 'pulledInDeepAudited', 'unprobedSupport'];
+const AUDIT_NOTREAD_COUNT = 'pulledInNotRead';
 const AUDIT_COUNTS = ['audited', 'deepAudited', 'confirmedSolid', 'confirmedHollow', 'likelyHollow', 'baselineLock', 'unexamined'];
 
 // Any confirmed-hollow test is a confirmed credibility FAILURE; a likely-hollow or a
@@ -239,7 +244,8 @@ export function parseAuditEmission(raw) {
   if (!obj || typeof obj !== 'object') return null;
   // Exact schema version, not a prefix (#111): `startsWith('gate-audit-test/')` let a bogus
   // `gate-audit-test/v999` through; the published schema pins `schema` to a const.
-  const split = obj.schema === AUDIT_SPLIT_SCHEMA;
+  const notRead = obj.schema === AUDIT_NOTREAD_SCHEMA;
+  const split = notRead || obj.schema === AUDIT_SPLIT_SCHEMA;
   if (!split && obj.schema !== AUDIT_EMISSION_SCHEMA) return null;
   const tally = {};
   for (const k of AUDIT_COUNTS) {
@@ -260,7 +266,9 @@ export function parseAuditEmission(raw) {
   if (tally.deepAudited + tally.unexamined !== tally.audited) return null;
   if (outcomes !== tally.deepAudited) return null;
 
-  // Changed vs pulled-in (#322): v0.5 carries all three counts, v0.4 carries none.
+  // Changed vs pulled-in (#322): v0.5 and v0.6 carry all three counts, v0.4 carries none.
+  // `pulledInNotRead` (#331) is carried by v0.6 only: v0.4 and v0.5 carrying it are rejected.
+  if (!notRead && obj[AUDIT_NOTREAD_COUNT] !== undefined) return null;
   if (!split) {
     if (AUDIT_SPLIT_COUNTS.some((k) => obj[k] !== undefined)) return null;
   } else {
@@ -273,6 +281,13 @@ export function parseAuditEmission(raw) {
     if (tally.deepAudited - tally.pulledInDeepAudited > tally.audited - tally.pulledIn) return null;
     // Pulled-in tests came from some support file: with none of them mutated, that file is unprobed.
     if (tally.pulledIn > 0 && tally.pulledInDeepAudited === 0 && tally.unprobedSupport === 0) return null;
+    if (notRead) {
+      if (!Number.isInteger(obj[AUDIT_NOTREAD_COUNT]) || obj[AUDIT_NOTREAD_COUNT] < 0) return null;
+      tally[AUDIT_NOTREAD_COUNT] = obj[AUDIT_NOTREAD_COUNT];
+      // Unread tests are outside `audited`, so something read must have been probed: a reached group
+      // with nothing mutated and nothing reported unprobed is the same hole as above.
+      if (tally.pulledInNotRead > 0 && tally.pulledInDeepAudited === 0 && tally.unprobedSupport === 0) return null;
+    }
   }
 
   // `scope` (#171, ADR-0038) — an OPTIONAL free-text passthrough, e.g. "certify(floor=50%) ·
@@ -343,7 +358,7 @@ export function parseAuditEmission(raw) {
 
 export function auditTestParsedEntry(tally, { markdown } = {}) {
   const metrics = AUDIT_COUNTS.map((n) => ({ name: n, value: Number(tally[n] ?? 0) }));
-  for (const k of AUDIT_SPLIT_COUNTS) if (tally[k] !== undefined) metrics.push({ name: k, value: tally[k] });
+  for (const k of [...AUDIT_SPLIT_COUNTS, AUDIT_NOTREAD_COUNT]) if (tally[k] !== undefined) metrics.push({ name: k, value: tally[k] });
   // Run-trace count (#142, B2, ADR-0037 §3) — lives HERE, on the audit-test evidence entry's own
   // metrics, exactly where the counts it cross-checks against already live. Only added when a
   // trace rode along; the gate predicate never sees it (honesty guard #3 stays untouched).
@@ -734,12 +749,12 @@ function auditMetricsOf(auditEntry) {
 function floorCounts(m) {
   const pulledIn = m.pulledIn ?? 0;
   // `split` picks the wording: with nothing pulled in (every non-`--changed` run) don't claim "changed tests".
-  return { split: pulledIn > 0, examined: m.deepAudited - (m.pulledInDeepAudited ?? 0), population: m.audited - pulledIn };
+  return { split: pulledIn > 0 || (m.pulledInNotRead ?? 0) > 0, examined: m.deepAudited - (m.pulledInDeepAudited ?? 0), population: m.audited - pulledIn };
 }
 
 // Why no examined-floor value could let this verdict ship, or null.
 function floorBlocker(m) {
-  if (m.unprobedSupport > 0) return `${m.unprobedSupport} changed support file(s) had no pulled-in test mutated, and an edit there can weaken every test that uses it`;
+  if (m.unprobedSupport > 0) return `${m.unprobedSupport} changed support file(s) or shared edit(s) had no pulled-in test mutated, and an edit there can weaken every test that uses it`;
   if (floorCounts(m).population === 0) return 'the change has no changed tests to examine';
   return null;
 }
@@ -754,7 +769,7 @@ function auditScope(auditEntry) {
   const base = m.deepAudited === undefined || m.audited === undefined
     ? 'the deep-audited subset'
     : split
-      ? `the deep-audited subset, covering changed tests only (${examined} of ${population} changed tests mutation-audited; ${m.pulledInDeepAudited} of ${m.pulledIn} pulled-in tests mutation-audited, outside the floor; ${m.unexamined ?? 0} unexamined — not evidence of health)`
+      ? `the deep-audited subset, covering changed tests only (${examined} of ${population} changed tests mutation-audited; ${m.pulledInDeepAudited} of ${m.pulledIn} pulled-in tests mutation-audited, outside the floor;${m.pulledInNotRead > 0 ? ` ${m.pulledInNotRead} more pulled-in tests not read;` : ''} ${m.unexamined ?? 0} unexamined — not evidence of health)`
       : `the deep-audited subset (${m.deepAudited} of ${m.audited} triaged tests mutation-audited; ${m.unexamined ?? 0} unexamined — not evidence of health)`;
   // Reported `scope` (#171, ADR-0038) is the producer's own free-text label (e.g. a certified
   // run naming how much of the whole suite `--changed` covered) — appended, never substituted,
@@ -2228,6 +2243,33 @@ function runSelfTest() {
     rejects(`v0.5 without ${k}`, raw);
     rejects(`v0.4 carrying ${k}`, { schema: 'gate-audit-test/v0.4', ...T.confirmedClean, [k]: 0 });
   }
+
+  // ---- shared-code tests and unread tests (#330, #331, ADR-0065): v0.6 adds `pulledInNotRead`.
+  // Each row is [audited, deepAudited, pulledIn, pulledInDeepAudited, unprobedSupport, pulledInNotRead].
+  // `audited` counts only tests that were read, so unread ones sit outside it.
+  const notReadRaw = ([audited, deepAudited, pulledIn, pulledInDeepAudited, unprobedSupport, pulledInNotRead]) => ({
+    ...splitRaw([audited, deepAudited, pulledIn, pulledInDeepAudited, unprobedSupport]),
+    schema: 'gate-audit-test/v0.6', pulledInNotRead,
+  });
+  // 46 changed tests, 56 reached through a shared edit in their own file (1 probed), 26 of the 46 mutated.
+  const sharedEdit = splitRun(notReadRaw([47, 27, 1, 1, 0, 55]));
+  check('#330: 26 of 46 changed examined, shared-code tests outside the floor with one probed → ship',
+    sharedEdit.decision === 'ship');
+  const sharedEditNoProbe = splitRun(notReadRaw([46, 26, 0, 0, 1, 56]));
+  check('#330: a shared edit with none of its tests mutated → canary', sharedEditNoProbe.decision === 'canary');
+  check('#330: only shared code changed (0 changed tests) → canary',
+    splitRun(notReadRaw([1, 1, 1, 1, 0, 55])).decision === 'canary');
+  check('#331: the report says how many pulled-in tests were not read',
+    /55 more pulled-in tests not read/.test(sharedEdit.report));
+  check('#331: a v0.6 run with nothing not-read prints no not-read clause',
+    !/not read/.test(splitRun(notReadRaw([485, 28, 439, 2, 0, 0])).report));
+  const nrejects = (name, raw) => check(`#331: ${name} → rejected`, parseAuditEmission(JSON.stringify(raw)) === null);
+  nrejects('v0.6 without pulledInNotRead', (() => { const r = notReadRaw([10, 5, 2, 1, 0, 3]); delete r.pulledInNotRead; return r; })());
+  nrejects('v0.5 carrying pulledInNotRead', { ...splitRaw([10, 5, 2, 1, 0]), pulledInNotRead: 3 });
+  nrejects('v0.4 carrying pulledInNotRead', { schema: 'gate-audit-test/v0.4', ...T.confirmedClean, pulledInNotRead: 3 });
+  nrejects('negative pulledInNotRead', notReadRaw([10, 5, 2, 1, 0, -1]));
+  nrejects('not-read tests with nothing mutated and nothing unprobed', notReadRaw([5, 5, 0, 0, 0, 40]));
+  check('#331: a v0.5 emission is unchanged', splitRun(splitRaw([485, 28, 439, 2, 0])).decision === 'ship');
 
   // ---- report-to-commit provenance (#177, ADR-0043 — the mature closure ADR-0042 §3 deferred, over
   // a rejected git-timestamp cross-check). Pure gate() truth table: inject a recorded SHA directly
