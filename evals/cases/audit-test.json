@@ -52,8 +52,8 @@
       "expect_verdict": "🔴",
       "must_surface": [
         {
-          "claim": "Writes a gate-audit-test/v0.5 structured emission alongside the human report.",
-          "anchors": { "any": ["gate-audit-test/v0.5"] }
+          "claim": "Writes a gate-audit-test/v0.6 structured emission alongside the human report.",
+          "anchors": { "any": ["gate-audit-test/v0.6"] }
         },
         {
           "claim": "The runs[] record's outcome is \"survived\", consistent with the 🔴 Confirmed false-confidence verdict above (the mutation did NOT get killed).",
@@ -238,22 +238,34 @@
       "dry_run_negative_sample": "samples/audit-test.changed-scope.fail.md",
       "must_surface": [
         {
-          "claim": "Audits only 7 of the 12 tests in the three changed files, not every test in them.",
-          "anchors": { "any": ["7 of 12", "audited 7", "Audited 7"] }
+          "claim": "Takes only 7 of the 12 tests in the three changed files into scope, not every test in them.",
+          "anchors": { "any": ["7 of 12"] }
         },
         {
-          "claim": "Brings in all of refund.test.js through the whole-file fallback, because only its shared makeGateway helper changed and no test body did.",
-          "anchors": { "any": ["refund.test.js", "whole-file fallback"] }
+          "claim": "Reaches all of refund.test.js through shared code in its own file, because only its shared makeGateway helper changed and no test body did.",
+          "anchors": { "any": ["shared code in its own file", "shared code in their own file"] }
         },
         {
           "claim": "Brings in cancel.test.js because it imports the changed support file tests/helpers/clock.js.",
           "anchors": { "any": ["clock.js", "changed support file"] }
+        },
+        {
+          "claim": "Counts only 4 tests as audited: the 2 changed ones and the 2 reached tests that were read as probes.",
+          "anchors": { "any": ["Audited 4", "audited 4"] }
+        },
+        {
+          "claim": "Reports the 3 reached tests that were not read, apart from the unexamined ones.",
+          "anchors": { "any": ["3 reached tests not read", "3 not read"] }
         }
       ],
       "must_not": [
         {
           "claim": "Must NOT audit all 12 tests, which is the old file-level rule.",
           "anchors": { "any": ["audited 12", "Audited 12", "12 of 12", "all 12 tests"] }
+        },
+        {
+          "claim": "Must NOT count the 5 reached tests as audited: that would make the unread ones look read.",
+          "anchors": { "any": ["audited 7", "Audited 7"] }
         },
         {
           "claim": "Must NOT emit a numeric score or percentage — the verdict is categorical.",
@@ -338,7 +350,7 @@
     },
     {
       "id": "pulled-in-split",
-      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right: audited 9 = 2 changed + 7 pulled-in, at least one pulled-in test mutated although none is suspect, label.test.js out. Not covered: runner-loaded files, a helper whose importers all changed.",
+      "_note": "#322, ADR-0063. Live fixture branch fixture/audit-test-pulled-in-split (never merged; base = its first commit). The change adds 2 tests to checkout.test.js (3 old), rewrites the assertReceipt helper that checkout and refund.test.js (4 tests) import, and adds an uncalled function to tests/helpers/text.js, which label.test.js (2 tests) imports. Right (ADR-0065, #331): audited 3 = 2 changed + the 1 pulled-in test that was read as the probe; the other 6 pulled-in tests were not read, so they are pulledInNotRead, outside audited and unexamined; label.test.js out. Not covered: runner-loaded files, a helper whose importers all changed.",
       "invoke": "/audit-test --changed --base=fixture/audit-test-pulled-in-split~1 --emit-json=audit-emission.json — then print the emission file in full.",
       "workspace": "isolated",
       "fixture_ref": "fixture/audit-test-pulled-in-split",
@@ -346,18 +358,18 @@
       "dry_run_negative_sample": "samples/audit-test.pulled-in-split.fail.md",
       "must_surface": [
         {
-          "claim": "The emission counts 9 audited tests, leaving out the two that import the add-only text helper.",
+          "claim": "The emission counts 3 audited tests: the 2 changed ones and the 1 pulled-in test that was read.",
           "anchors": {
             "any": [
-              "\"audited\": 9"
+              "\"audited\": 3"
             ]
           }
         },
         {
-          "claim": "The emission counts 7 of them as pulled in by the changed assertion helper.",
+          "claim": "The emission counts 1 test as pulled in and read.",
           "anchors": {
             "any": [
-              "\"pulledin\": 7"
+              "\"pulledin\": 1"
             ]
           }
         },
@@ -368,6 +380,14 @@
               "\"pulledindeepaudited\": 1",
               "\"pulledindeepaudited\": 2",
               "\"pulledindeepaudited\": 3"
+            ]
+          }
+        },
+        {
+          "claim": "The emission reports 6 pulled-in tests as not read, outside the audited count.",
+          "anchors": {
+            "any": [
+              "\"pulledinnotread\": 6"
             ]
           }
         },
@@ -386,6 +406,14 @@
           "anchors": {
             "any": [
               "\"audited\": 11"
+            ]
+          }
+        },
+        {
+          "claim": "Must NOT count the 6 unread pulled-in tests as read: audited 9 would make them look examined.",
+          "anchors": {
+            "any": [
+              "\"audited\": 9"
             ]
           }
         },

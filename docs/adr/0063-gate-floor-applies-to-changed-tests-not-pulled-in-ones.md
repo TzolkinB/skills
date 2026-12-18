@@ -5,6 +5,8 @@
 (what the floor measures, and what `--certify` samples under `--changed`) and
 [ADR-0055](0055-audit-test-changed-counts-tests-with-changed-lines.md) (decisions 1 and 4).
 
+> **Amended 2026-12-17 by [ADR-0065](0065-shared-code-tests-leave-the-floor-and-unread-tests-are-not-audited.md):** a test reached only through shared code in its own spec file leaves the floor too (decision 1), each shared edit needs a probe (decision 4), and unread reached tests are counted apart.
+
 > **Amended 2026-12-16 by [ADR-0064](0064-audit-test-changed-certifies-by-default.md):** the rejection of certifying every PR no longer holds; `--changed` certifies by default.
 
 ## Context

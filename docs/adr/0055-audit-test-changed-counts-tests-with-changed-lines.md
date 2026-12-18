@@ -5,6 +5,8 @@
 [ADR-0038](0038-gate-trust-boundary-and-examined-floor-population.md) (both said `--changed` = changed files).
 Their floor, default, clamp and denominator rule are unchanged.
 
+**Amended (2026-12-17):** [ADR-0065](0065-shared-code-tests-leave-the-floor-and-unread-tests-are-not-audited.md) takes tests reached only by the decision 2 fallback out of the floor, as ADR-0063 did for support files.
+
 **Amended (2026-12-16):** [ADR-0063](0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md) keeps tests pulled in by changed
 support out of the floor, and narrows decision 4: a newly added runner-loaded file pulls in the whole suite, and an
 addition that can change an existing test counts.

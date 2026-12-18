@@ -8,7 +8,7 @@
 
 ```json
 {
-  "schema": "gate-audit-test/v0.5",
+  "schema": "gate-audit-test/v0.6",
   "audited": 2,
   "deepAudited": 1,
   "confirmedSolid": 1,
@@ -18,6 +18,7 @@
   "unexamined": 1,
   "pulledIn": 0,
   "pulledInDeepAudited": 0,
-  "unprobedSupport": 0
+  "unprobedSupport": 0,
+  "pulledInNotRead": 0
 }
 ```

@@ -38,7 +38,7 @@ Cypress does not write its result to disk on its own; it needs a small Module AP
 
 **`ship` also needs a _parsed_ `audit-test` verdict.** That verdict must show that no deep-audited test is hollow. (A hollow test passes, even when the code it checks is broken.) The deep-audited fraction must also clear an **examined-floor**.
 
-**With `/audit-test --changed`, the floor measures the tests you changed.** Tests pulled in only because a helper they import changed are counted apart. Each modified helper file still needs at least one of them mutated, and a change with no changed tests stops at `canary` ([ADR-0063](./adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md)).
+**With `/audit-test --changed`, the floor measures the tests you changed.** Tests reached only through shared code (a helper they import, or a shared hook or constant in their own spec file) are counted apart, and tests nobody read are reported as not read, never as examined. Each shared edit still needs at least one of its tests mutated, and a change with no changed tests stops at `canary` ([ADR-0063](./adr/0063-gate-floor-applies-to-changed-tests-not-pulled-in-ones.md), [ADR-0065](./adr/0065-shared-code-tests-leave-the-floor-and-unread-tests-are-not-audited.md)).
 
 **An _opaque_ `audit-test` report — human-readable, but not machine-parsed — floors the decision at `canary`.** No `audit-test` at all has the same effect. A bare green E2E run never becomes `ship` on its own.
 
