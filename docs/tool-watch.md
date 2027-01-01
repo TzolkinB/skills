@@ -114,3 +114,7 @@ Triage 2026-10-22 (manual, of the 2026-08-01 .. 2026-10-01 candidates above):
   monthly sweep. **AxonQA** is the closest to Gate's ship verdict (verdict values "ready" / "ready with accepted
   risks" / "not ready" with evidence and accepted risks; people make the final call; 14-day trial, Pro about
   £69/month) — vendor claims only, no docs on how the verdict is computed.
+
+- 2027-01-01: **Testkube AI Test Creation** — GA feature (launched 2026-09-22) that generates a working test from a plain-language description in your existing framework, runs it in your own cluster, and opens a PR for review. [https://sdtimes.com/testkube-launches-ai-test-creation-closing-the-gap-between-ai-written-code-and-tested-software/]. Why relevant: natural-language test generation.
+- 2027-01-01: **Katalon Scout** — beta AI agent that autonomously explores a web app from just its URL (no test cases needed) to surface issues before QA picks it up. [https://forum.katalon.com/t/why-we-built-katalon-scout-send-a-scout-to-test-the-vibe-before-qa/175839]. Why relevant: AI exploratory-testing agents.
+- 2027-01-01: **Rova AI** — autonomous, goal-driven testing for web and mobile apps: states a desired outcome instead of a scripted path, and adapts as the UI changes (launched on Product Hunt 2026-04-30). [https://devhunt.org/tool/rova-ai]. Why relevant: AI exploratory-testing agents / natural-language test generation.
