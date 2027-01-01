@@ -79,7 +79,7 @@ This is the core idea of this plugin. A high **test coverage** number shows that
 ### A Failing, Unstable, or Mismatched Test
 
 - **[`/debug-test`](./skills/debug-test/SKILL.md)** _(user-invoked)_
-  If a Playwright test fails, run this skill. It finds the cause automatically and routes you to the fix. Only its flake mode covers Cyress; every other mode is Playwright-only. The flake mode detects an unstable test and sets it aside, instead of repair. A repaired locator sometimes lets a test pass, but the test no longer checks its original behavior. This change happens without a warning.
+  If a Playwright test fails, run this skill. It finds the cause automatically and routes you to the fix. Only its flake mode covers Cypress; every other mode is Playwright-only. The flake mode detects an unstable test and sets it aside, instead of repair. A repaired locator sometimes lets a test pass, but the test no longer checks its original behavior. This change happens without a warning.
 - **[`/contract-guard`](./skills/contract-guard/SKILL.md)** _(user-invoked)_
   If a frontend suite fails from a backend that no longer matches it, run this skill. It checks the consumer's expectations against the provider's published OpenAPI/Swagger document.
 - **[`/bug-report`](./skills/bug-report/SKILL.md)** _(user-invoked)_
@@ -295,7 +295,7 @@ A: The choice is yours. Copy the report into your pull request. Post it to Slack
 
 ## Contributing & Support
 
-**One person maintains this repository, with the same rigor that it asks from your tests.** One QA engineer works on it. There is no team, and no SLA. A CI-gated evaluation covers every skill. An ADR records every non-trivial decision; 52 ADRs exist so far. Every claim carries an evidence label.
+**One person maintains this repository, with the same rigor that it asks from your tests.** One QA engineer works on it. There is no team, and no SLA. A CI-gated evaluation covers every skill. An ADR records every non-trivial decision; 64 ADRs exist so far. Every claim carries an evidence label.
 
 No user beyond the maintainer has confirmed this repository, yet. If you are the first user, or if a skill's judgment seems wrong, file an issue. Real use, against real code, improves these skills. See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
